@@ -19,7 +19,10 @@ input{-webkit-user-select:text;user-select:text}
 .nu{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #app{height:100dvh;display:flex;flex-direction:column}
 header{background:var(--b);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
-header h1{font-size:26px;line-height:1;flex:1}
+header>div{flex:1;min-width:0}header h1{font-size:26px;line-height:1}#evb{display:block;max-width:100%;min-height:36px;margin-bottom:-6px;padding:0;color:#dff1f7;font-size:15px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+select{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--c);color:var(--ink);font:inherit;padding:0 12px;margin-bottom:10px}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-start}.hero button{min-height:44px;padding:0 14px;border-radius:10px;background:#ffffff26;color:#fff}.hero .be{height:10px;border-radius:5px;background:#ffffff30;overflow:hidden;margin:12px 0 6px}.be i{display:block;height:100%;background:var(--yel)}.hero .bl{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dlg .er{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.er small{display:block;color:var(--mut);font-size:14px}.er button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--bg)}.evl{max-height:50dvh;overflow-y:auto}
 #sync{font-size:14px;min-height:36px;padding:0 12px;border-radius:18px;background:#ffffff26;color:#fff}#sync.wait{background:var(--yel);color:var(--ink)}
 main{flex:1;overflow-y:auto;padding:12px 12px 20px;-webkit-overflow-scrolling:touch}
 nav{background:var(--c);display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -59,7 +62,7 @@ h2{font-size:21px;margin:14px 2px 8px}
 <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
 <p class="err" id="err" role="alert" hidden></p><button class="big px" id="in">Open</button>
 <button type="button" class="lk" id="chg" hidden>Change connection link</button><button type="button" class="lk" id="try">Try it with sample data</button></form></div>
-<div id="app" hidden><header><h1 class="px">Duanato</h1><button id="sync"></button></header><div id="demo" hidden>Sample data. Nothing here is saved to your sheet.</div>
+<div id="app" hidden><header><div><h1 class="px">Duanato</h1><button id="evb" hidden></button></div><button id="sync"></button></header><div id="demo" hidden>Sample data. Nothing here is saved to your sheet.</div>
 <main id="main"></main><section id="cart" hidden aria-label="Current order"></section>
 <nav class="px"><button data-t="sell">Sell</button><button data-t="stock">Stock</button><button data-t="sales">Sales</button></nav></div>
 <div id="ov"></div>
@@ -68,15 +71,17 @@ h2{font-size:21px;margin:14px 2px 8px}
 const $=i=>document.getElementById(i),K='duanato-pos-',esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{return false}},del=k=>{try{localStorage.removeItem(K+k)}catch{}};
 const $$=n=>{n=Math.round(n*100)/100;return'$'+(Number.isInteger(n)?n:n.toFixed(2))},uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-let pick='',demo=false,url=get('url',''),token=get('token',''),base=get('base',null),queue=get('queue',[]),cart=get('cart',{}),free=true,tab='sell',day='today',busy=false,bad='';
+let pick='',scope='now',dayf=0,hide=get('hide',false),demo=false,url=get('url',''),token=get('token',''),base=get('base',null),queue=get('queue',[]),cart=get('cart',{}),free=true,tab='sell',busy=false,bad='';
 
 /* ---- state: last copy from the sheet + changes not sent yet ---- */
 function view(){const b=base||{products:[],orders:[]},p=b.products.map(x=>({...x})),o=b.orders.map(x=>({...x})),sold=id=>o.reduce((n,r)=>r.void?n:n+r.lines.reduce((m,l)=>m+(l.p==id?l.q:0),0),0);
- for(const q of queue){if(q.op=='sale'&&!o.some(r=>r.id==q.id))o.push({id:q.id,t:q.t,pay:q.pay,void:false,lines:q.lines,wait:true});
+ for(const q of queue){if(q.op=='sale'&&!o.some(r=>r.id==q.id))o.push({id:q.id,t:q.t,pay:q.pay,void:false,lines:q.lines,wait:true,ev:q.ev||'',d:q.d||0});
   if(q.op=='void'){const r=o.find(r=>r.id==q.id);if(r)r.void=true}
   if(q.op=='stock'){const r=p.find(r=>r.id==q.p);if(r)r.start=q.left===null?null:q.left+sold(r.id)}}
  for(const r of p){r.sold=sold(r.id);r.left=r.start===null?null:r.start-r.sold}
- return{p,o}}
+ let ev=b.event||'',d=b.day||1;const evs=(b.events||[]).map(x=>({...x}));
+ for(const q of queue){if(q.op=='event'){const e=evs.find(e=>e.id==q.id);if(e){e.name=q.name;e.cost=q.cost}else evs.push({id:q.id,name:q.name,t:q.t,cost:q.cost})}if(q.op=='use'){ev=q.id;d=q.d||1}}
+ return{p,o,evs,d,ev:evs.find(e=>e.id==ev)}}
 const deals=s=>[...String(s).matchAll(/(\d+)\s*=\s*\$?([\d.]+)/g)].map(m=>[+m[1],+m[2]]).filter(d=>d[0]>1);
 function best(q,p){const d=[[1,p.price],...deals(p.deals)],c=[0];for(let i=1;i<=q;i++)c[i]=Math.min(...d.filter(x=>x[0]<=i).map(x=>c[i-x[0]]+x[1]));return Math.round(c[q]*100)/100}
 
@@ -85,7 +90,7 @@ async function api(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),3
 function push(op){queue.push(op);if(!demo&&!put('queue',queue))bad='Phone storage is full. Keep the app open until it syncs.';draw();sync()}
 async function sync(){if(demo||busy||!token)return;busy=true;tag();const sent=queue.slice(0,200);
  try{const r=await api({action:'sync',token,ops:sent});
-  if(r.ok){base={products:r.products,orders:r.orders,free:r.free,at:Date.now()};queue=queue.slice(sent.length);put('base',base);put('queue',queue);bad='';draw()}
+  if(r.ok){base={products:r.products,orders:r.orders,free:r.free,events:r.events,event:r.event,day:r.day,at:Date.now()};queue=queue.slice(sent.length);put('base',base);put('queue',queue);bad='';draw();ask()}
   else if(r.error=='signin'){token='';del('token');login('Please sign in again.'+(queue.length?' Your '+queue.length+' unsent changes are safe on this phone.':''))}
   else bad=r.error=='nosheet'?'In the sheet, run Duanato > Set up this sheet.':'The sheet had a problem. Will retry.'}
  catch{bad='offline'}
@@ -103,6 +108,7 @@ function tiles(s){const G={},T=[];for(const p of s){if(!p.group)T.push({name:p.n
  for(const t of T){t.n=t.ps.reduce((n,p)=>n+(cart[p.id]||0),0);t.left=t.ps.some(p=>p.left===null)?null:t.ps.reduce((n,p)=>n+Math.max(0,p.left),0);t.low=t.g?0:t.ps[0].low}return T}
 function spin(v,tot){const f=base?.free;return f&&tot>f.over?v.p.find(p=>p.id==f.p&&p.show):null}
 function draw(){if($('app').hidden)return;const v=view();tag();document.querySelectorAll('nav button').forEach(b=>tab==b.dataset.t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('evb').hidden=!base?.events;$('evb').textContent=(v.ev?'Day '+v.d+', '+v.ev.name:'Start an event')+' ▾';
  const m=$('main'),y=m.scrollTop;m.innerHTML=(bad&&bad!='offline'?`<div class="card low">${esc(bad)}</div>`:'')+(tab=='sell'?sell(v):tab=='stock'?stock(v):sales(v));m.scrollTop=y;drawCart(v);drawPick(v)}
 const lab=p=>p.left===null?'':p.left<=0?'<small class="low">Sold out</small>':`<small class="${p.left<=p.low?'low':''}">${p.left} left</small>`;
 function sell(v){const s=v.p.filter(p=>p.show);if(!s.length)return'<div class="card">'+(base?'No items yet. Add them in the Products tab of your sheet.':'Loading your items…')+'</div>';
@@ -116,18 +122,37 @@ function drawCart(v){const c=$('cart'),{L,tot}=order(v);c.hidden=tab!='sell'||!L
 function stock(v){const s=v.p.filter(p=>p.show),row=p=>{const w=p.start>0?Math.max(0,Math.min(100,p.left/p.start*100)):0,l=p.left!==null&&p.left<=p.low;return`<button class="card sk" data-stock="${esc(p.id)}"><b>${esc(short(p))}</b><span class="nu ${l?'low':''}">${p.left===null?'–':p.left}</span><span class="mut">${p.left===null?'Not counted yet':p.left<=0?'Sold out':l?'Running low':'left of '+p.start}</span><span class="mut">${p.sold} sold</span>${p.start>0?`<span class="bar ${l?'l':''}"><i style="width:${w}%"></i></span>`:''}</button>`};
  return'<p class="mut" style="margin:2px 2px 10px">Tap an item to set how many you have now.</p>'+tiles(s).sort((a,b)=>!!a.g-!!b.g).map(t=>(t.g?`<h2 class="gh">${esc(t.g)}<span>${t.left===null?'':t.left+' left'}</span></h2>`:'')+t.ps.map(row).join('')).join('')}
 const sum=o=>o.lines.reduce((n,l)=>n+l.a,0),same=t=>new Date(t).toDateString()==new Date().toDateString();
-function sales(v){const all=v.o.filter(o=>day=='all'||same(o.t)).sort((a,b)=>b.t-a.t),ok=all.filter(o=>!o.void),T=ok.reduce((n,o)=>n+sum(o),0),by=x=>ok.filter(o=>o.pay==x).reduce((n,o)=>n+sum(o),0),it={};
+const r2=n=>Math.round(n*100)/100,dm=t=>new Date(t).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
+/* highest day number with sales in an event */
+const last=(v,id)=>v.o.reduce((n,o)=>o.ev==id&&!o.void?Math.max(n,o.d||1):n,0);
+function even(e,T,part){if(hide)return'';if(e.cost===null)return`<div class="bl" style="margin-top:10px"><span>No booth cost yet</span><button data-evedit="${esc(e.id)}">Add it</button></div>`;
+ const d=r2(T-e.cost);return`<div class="be"><i style="width:${e.cost?Math.min(100,Math.max(0,T/e.cost*100)):100}%"></i></div><div class="bl"><span>${d<0?`${$$(-d)} more to cover your ${$$(e.cost)} booth cost`:`Broken even! ${$$(d)} above your ${$$(e.cost)} booth cost`}${part?' (all days)':''}</span><button data-evedit="${esc(e.id)}">Edit</button></div>`}
+function sales(v){const sc=scope=='now'?v.ev?.id||'today':scope,E=v.evs.find(e=>e.id==sc),day=sc,$m=n=>hide?'•••':$$(n),opt=(k,n)=>`<option value="${esc(k)}" ${k==sc?'selected':''}>${esc(n)}</option>`;
+ const nd=E?Math.max(last(v,sc),E==v.ev?v.d:1):1,df=dayf<=nd&&nd>1?dayf:0,evT=E?r2(v.o.filter(o=>o.ev==sc&&!o.void).reduce((n,o)=>n+sum(o),0)):0;
+ const all=v.o.filter(o=>sc=='all'||(E?o.ev==sc&&(!df||(o.d||1)==df):same(o.t))).sort((a,b)=>b.t-a.t),ok=all.filter(o=>!o.void),T=r2(ok.reduce((n,o)=>n+sum(o),0)),by=x=>ok.filter(o=>o.pay==x).reduce((n,o)=>n+sum(o),0),it={};
  for(const o of ok)for(const l of o.lines){const p=v.p.find(p=>p.id==l.p),n=p?.group||p?.name||l.n||l.p,r=it[p?.group||l.p]??={n,q:0,a:0,f:0,d:{}};r.q+=l.q;r.a+=l.a;if(!l.a)r.f+=l.q;if(p?.group)r.d[short(p)]=(r.d[short(p)]||0)+l.q}
- return`<div class="seg"><button data-day="today" aria-pressed="${day=='today'}">Today</button><button data-day="all" aria-pressed="${day=='all'}">All days</button></div><div class="hero"><div class="nu">${$$(T)}</div>${ok.length} order${ok.length==1?'':'s'}</div><div class="kp"><div class="card"><small>Cash</small><div class="nu">${$$(by('Cash'))}</div></div><div class="card"><small>PayNow</small><div class="nu">${$$(by('PayNow'))}</div></div><div class="card"><small>Per order</small><div class="nu">${ok.length?$$(Math.round(T/ok.length*100)/100):'–'}</div></div></div>`
- +(ok.length?'<h2 class="px">Items</h2><div class="card">'+Object.values(it).sort((a,b)=>b.a-a.a||b.q-a.q).map(r=>{const m=Object.entries(r.d).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]).concat(r.f?r.f+' free':[]).join(', ');return`<div class="ln"><span>${esc(r.n)}${m?`<small style="color:var(--mut)">${m}</small>`:''}</span><b>${r.q}</b><span class="nu">${$$(r.a)}</span></div>`}).join('')+'</div>':'')
- +'<h2 class="px">Orders</h2>'+(all.slice(0,150).map(o=>`<div class="card or ${o.void?'v':''}"><div><b>${$$(sum(o))} ${esc(o.pay)}</b> <span class="mut">${new Date(o.t).toLocaleString('en-SG',day=='all'?{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}:{hour:'numeric',minute:'2-digit'})}${o.wait?' · not sent yet':''}</span><br><span class="mut">${o.lines.map(l=>l.q+' × '+esc(v.p.find(p=>p.id==l.p)?.name||l.n||l.p)+(l.a?'':' (free)')).join(', ')}</span></div>${o.void?'<span class="mut">Cancelled</span>':`<button data-void="${esc(o.id)}">Cancel</button>`}</div>`).join('')||'<div class="card mut">No sales yet.</div>')
+ const per=v.evs.map(e=>({e,n:e.name,T:r2(ok.filter(o=>o.ev==e.id).reduce((n,o)=>n+sum(o),0))})).reverse(),none=r2(ok.filter(o=>!v.evs.some(e=>e.id==o.ev)).reduce((n,o)=>n+sum(o),0));if(none)per.push({n:'No event',T:none});
+ return`<select id="scope" aria-label="Which sales to show">${opt('today','Today')}${v.evs.map(e=>opt(e.id,e.name+(e==v.ev?' (now)':''))).reverse().join('')}${opt('all','All sales')}</select>${nd>1?`<div class="seg" style="overflow-x:auto;grid-auto-columns:minmax(76px,1fr)"><button data-dayf="0" aria-pressed="${!df}">All days</button>${[...Array(nd)].map((_,i)=>`<button data-dayf="${i+1}" aria-pressed="${df==i+1}">Day ${i+1}</button>`).join('')}</div>`:''}<div class="hero"><div class="top"><div class="nu">${$m(T)}</div><button data-hide aria-pressed="${hide}">${hide?'Show totals':'Hide totals'}</button></div>${ok.length} order${ok.length==1?'':'s'}${E?even(E,evT,df):''}</div>`
+ +(hide?'':`<div class="kp"><div class="card"><small>Cash</small><div class="nu">${$$(by('Cash'))}</div></div><div class="card"><small>PayNow</small><div class="nu">${$$(by('PayNow'))}</div></div><div class="card"><small>Per order</small><div class="nu">${ok.length?$$(T/ok.length):'–'}</div></div></div>`)
+ +(sc=='all'&&v.evs.length&&!hide?'<h2>By event</h2><div class="card">'+per.map(x=>`<div class="ln"><span>${esc(x.n)}<small style="color:var(--mut)">${x.e?x.e.cost===null?'No booth cost yet':(d=>d<0?$$(-d)+' short of booth cost':$$(d)+' above booth cost')(r2(x.T-x.e.cost)):''}</small></span><b></b><span class="nu">${$$(x.T)}</span></div>`).join('')+'</div>':'')
+ +(ok.length?'<h2 class="px">Items</h2><div class="card">'+Object.values(it).sort((a,b)=>b.a-a.a||b.q-a.q).map(r=>{const m=Object.entries(r.d).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]).concat(r.f?r.f+' free':[]).join(', ');return`<div class="ln"><span>${esc(r.n)}${m?`<small style="color:var(--mut)">${m}</small>`:''}</span><b>${r.q}</b><span class="nu">${hide?'':$$(r.a)}</span></div>`}).join('')+'</div>':'')
+ +'<h2 class="px">Orders</h2>'+(all.slice(0,150).map(o=>`<div class="card or ${o.void?'v':''}"><div><b>${$$(sum(o))} ${esc(o.pay)}</b> <span class="mut">${new Date(o.t).toLocaleString('en-SG',day!='today'?{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}:{hour:'numeric',minute:'2-digit'})}${o.wait?' · not sent yet':''}</span><br><span class="mut">${o.lines.map(l=>l.q+' × '+esc(v.p.find(p=>p.id==l.p)?.name||l.n||l.p)+(l.a?'':' (free)')).join(', ')}</span></div>${o.void?'<span class="mut">Cancelled</span>':`<button data-void="${esc(o.id)}">Cancel</button>`}</div>`).join('')||'<div class="card mut">No sales yet.</div>')
  +(demo?'':'<button class="card" data-lock style="width:100%;min-height:48px">Lock app</button>')}
 
 /* ---- pop-ups ---- */
 const close=()=>{pick='';$('ov').innerHTML=''},pop=h=>{$('ov').innerHTML=`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${h}</div></div>`};
+const today=()=>new Date().toDateString(),X='<button class="un" style="color:inherit" data-close>',NEW='<button class="big go px" data-evnew>Start new event</button>';
+/* once a day: still the same event, or a new one? */
+function ask(){if(demo||!base?.events||$('app').hidden||$('ov').innerHTML||Object.keys(cart).length||get('evday','')==today())return;put('evday',today());const v=view(),nx=v.ev&&v.o.some(o=>o.ev==v.ev.id&&!o.void&&(o.d||1)==v.d)?v.d+1:v.d;
+ if(v.ev)pop(`<h2>Still at ${esc(v.ev.name)}?</h2><span>Which day is it?</span><button class="big go" data-setday="${nx}">Yes, Day ${nx}</button>${nx>v.d?`<button class="big" style="border:2px solid var(--line)" data-setday="${v.d}">Still Day ${v.d}</button>`:''}<button class="big" style="border:2px solid var(--line)" data-evnew>No, start a new event</button>${v.evs.length>1?'<button class="un" style="color:inherit" data-evlist>Choose an earlier event</button>':''}`);
+ else pop(`<h2>Start an event?</h2><span>Sales are saved under it, so you can see how each event did.</span>${NEW}${v.evs.length?'<button class="un" style="color:inherit" data-evlist>Choose an earlier event</button>':''}${X}Not now</button>`)}
+function evList(){const v=view();const n=v.ev?Math.max(last(v,v.ev.id),v.d)+1:0;pop(`<h2>${v.ev?esc(v.ev.name):'Events'}</h2>${v.ev?`<span>Which day is it?</span><div class="chips">${[...Array(n)].map((_,i)=>`<button data-setday="${i+1}" aria-pressed="${v.d==i+1}">Day ${i+1}</button>`).join('')}</div><h2 style="font-size:19px">All events</h2>`:''}<div class="evl">${[...v.evs].reverse().map(e=>`<div class="er"><span>${esc(e.name)}<small>${dm(e.t)}, ${e.cost===null?'no booth cost yet':'booth '+$$(e.cost)}</small></span><span style="display:flex;gap:8px"><button data-evedit="${esc(e.id)}">Edit</button>${e==v.ev?'<button disabled style="background:var(--b);color:#fff">Now</button>':`<button data-evuse="${esc(e.id)}">Use</button>`}</span></div>`).join('')||'<span class="mut">No events yet.</span>'}</div>${NEW}${X}Close</button>`)}
+function evForm(id){const e=view().evs.find(x=>x.id==id);pop(`<h2>${e?'Edit event':'New event'}</h2><label for="evn">Event name</label><input id="evn" maxlength="60" autocomplete="off" value="${e?esc(e.name):''}"><label for="evc">Booth cost in $ (blank if you don't know yet)</label><input id="evc" inputmode="decimal" autocomplete="off" value="${e&&e.cost!==null?e.cost:''}"><p class="err" id="everr" role="alert" hidden></p><button class="big go px" data-evsave="${e?esc(e.id):''}">${e?'Save':'Start event'}</button>${X}Close</button>`);if(!e||e.cost!==null)$('evn').focus();else $('evc').focus()}
+function evSave(id){const name=$('evn').value.trim(),c=$('evc').value.replace(/[$,\s]/g,''),say=t=>{$('everr').hidden=false;$('everr').textContent=t};if(!name)return say('Give the event a name.');if(c&&!/^\d+(\.\d{1,2})?$/.test(c))return say('Type the cost as a number, like 120 or 85.50.');
+ const n=id||uid();push({op:'event',id:n,name,cost:c?+c:null,t:Date.now()});if(!id){push({op:'use',id:n,d:1});scope='now';dayf=0;put('evday',today())}close();draw()}
 function paid(id,tot,pay){pop(`<h2 class="nu">${$$(tot)} ${pay} saved</h2>`+(pay=='Cash'&&tot?`<span>Cash given?</span><div class="chips">${[...new Set([tot,...[5,10,20,50,100].filter(n=>n>tot)])].slice(0,4).map(n=>`<button data-given="${n}" data-tot="${tot}">${$$(n)}</button>`).join('')}</div><div class="chg nu" id="chg2" aria-live="polite"></div>`:'')+`<button class="big go px" data-close>Next customer</button><button class="un" data-undo="${esc(id)}">Undo this sale</button>`)}
 function pay(m){const v=view(),{L,tot}=order(v);if(!L.length)return;const f=spin(v,tot),id=uid(),lines=L.map(l=>({p:l.p.id,n:l.p.name,q:l.q,a:l.a}));if(f&&free)lines.push({p:f.id,n:f.name,q:1,a:0});
- cart={};free=true;put('cart',cart);push({op:'sale',id,t:Date.now(),pay:m,lines});paid(id,tot,m)}
+ cart={};free=true;put('cart',cart);push({op:'sale',id,t:Date.now(),pay:m,lines,ev:v.ev?.id||'',d:v.ev?v.d:0});paid(id,tot,m)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t){tab=d.t;$('main').scrollTop=0;draw()}
@@ -139,7 +164,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('close'in d)close()
  else if(d.undo){push({op:'void',id:d.undo});close()}
  else if(d.void)pop(`<h2 class="px">Cancel this sale?</h2><span>The items go back into stock. It stays in your sheet marked “void”.</span><button class="big go px" data-undo="${esc(d.void)}">Cancel the sale</button><button class="un" style="color:inherit" data-close>Keep it</button>`)
- else if(d.day){day=d.day;draw()}
+ else if('hide'in d){hide=!hide;put('hide',hide);draw()}
+ else if('evnew'in d)evForm()
+ else if('evlist'in d||b.id=='evb')evList()
+ else if(d.evedit)evForm(d.evedit)
+ else if('evsave'in d)evSave(d.evsave)
+ else if(d.evuse){push({op:'use',id:d.evuse,d:last(view(),d.evuse)||1});scope='now';dayf=0;put('evday',today());evList();draw()}
+ else if(d.setday){push({op:'use',id:view().ev.id,d:+d.setday});put('evday',today());close();draw()}
+ else if(d.dayf){dayf=+d.dayf;draw()}
  else if(d.stock){const p=view().p.find(p=>p.id==d.stock);pop(`<h2>${esc(p.name)}</h2><label for="cnt">How many do you have right now?</label><input id="cnt" type="number" inputmode="numeric" min="0" value="${p.left===null?'':Math.max(0,p.left)}"><button class="big go px" data-save="${esc(p.id)}">Save count</button><button class="un" style="color:inherit" data-close>Close</button>`);$('cnt').focus();$('cnt').select()}
  else if(d.save){const n=$('cnt').value.trim();if(n!==''&&!(+n>=0))return;push({op:'stock',p:d.save,left:n===''?null:Math.floor(+n)});close()}
  else if('lock'in d){if(queue.length){pop(`<h2 class="nu">${queue.length} changes not sent</h2><span>Wait for “Saved” at the top before locking, so nothing is stuck on this phone.</span><button class="big go px" data-close>OK</button>`);return}token='';base=null;del('token');del('base');login()}
@@ -147,6 +179,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='try')startDemo()
  else if(b.id=='chg'){$('urlBox').hidden=false;b.hidden=true;$('url').value=url}});
 
+document.addEventListener('change',e=>{if(e.target.id=='scope'){scope=e.target.value==view().ev?.id?'now':e.target.value;dayf=0;draw()}});
 /* ---- sign in ---- */
 function login(msg){$('app').hidden=true;$('login').hidden=false;close();$('url').value=url;$('urlBox').hidden=!!url;$('chg').hidden=!url||!!queue.length;$('err').hidden=!msg;$('err').textContent=msg||'';$('pw').value=''}
 const open=()=>{$('login').hidden=true;$('app').hidden=false;draw();sync()};
@@ -158,7 +191,8 @@ document.querySelector('#login form').addEventListener('submit',async e=>{e.prev
  $('in').disabled=false;$('in').textContent='Open'});
 function startDemo(){demo=true;queue=[];cart={};const n=(id,name,price,deals,start,group)=>({id,name,price,deals,start,low:3,show:true,group}),t=Date.now(),set=(g,k,price,deals,s)=>s.split(',').map((x,i)=>{const[a,b]=x.split('=');return n(k+i,g+': '+a,price,deals,+b,g)});
  base={free:{p:'luck',over:15},products:[n('stickers','Waterproof stickers',2,'3=5',60),n('a6','A6 print',4,'3=10',30),n('a5','A5 print',5,'3=14',25),n('a4','A4 print',7,'3=18',12),n('cards','Pokemon card',8,'2=15, 4=28',40),n('luck','Try your luck (Pokemon gatcha)',5,'',50),...set('Smiski-mon','smiski-',7,'2=12','Maushold=24,Piplup=6,Wooper=17,Oshawott=8,Rowlet=8,Machamp=5,Sylveon=10'),n('smiski-gatcha','Gatcha Smiski-mon',7,'2=12',20),...set('Pizza Baited','pizza-',7,'3=18','Fuecoco=27,Gible=28,Totodile=25'),n('fish','Fish for Sale',7,'2=12',10),...set('Matching Cuties','magnetic-',20,'','Wooper=21,Zorua=10,Plusle & Minun=14'),...set('Enamel pins','pins-',12,'2=20','Fern=11,Himmel=15,Stark=9,Frieren=5'),n('polaroid','Polaroid',6,'2=10',null)],
- orders:[{id:'d1',t:t-36e5,pay:'PayNow',lines:[{p:'cards',q:2,a:15},{p:'stickers',q:3,a:5},{p:'luck',q:1,a:0}]},{id:'d2',t:t-24e5,pay:'Cash',lines:[{p:'pizza-0',q:2,a:14}]},{id:'d3',t:t-9e5,pay:'Cash',lines:[{p:'smiski-1',q:1,a:6},{p:'smiski-5',q:1,a:6},{p:'a6',q:3,a:10},{p:'luck',q:1,a:0}]}]};
+ events:[{id:'e0',name:'Last event (sample)',t:t-30*864e5,cost:60},{id:'e1',name:'Sample event',t,cost:80}],event:'e1',day:2,
+ orders:[{id:'d0',ev:'e0',t:t-30*864e5,pay:'Cash',lines:[{p:'cards',q:8,a:56},{p:'a5',q:6,a:28}]},{id:'d1',ev:'e1',d:1,t:t-36e5,pay:'PayNow',lines:[{p:'cards',q:2,a:15},{p:'stickers',q:3,a:5},{p:'luck',q:1,a:0}]},{id:'d2',ev:'e1',d:2,t:t-24e5,pay:'Cash',lines:[{p:'pizza-0',q:2,a:14}]},{id:'d3',ev:'e1',d:2,t:t-9e5,pay:'Cash',lines:[{p:'smiski-1',q:1,a:6},{p:'smiski-5',q:1,a:6},{p:'a6',q:3,a:10},{p:'luck',q:1,a:0}]}]};
  $('demo').hidden=false;$('login').hidden=true;$('app').hidden=false;draw()}
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
