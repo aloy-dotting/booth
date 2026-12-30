@@ -765,55 +765,84 @@ step=now=>{requestAnimationFrame(step);if(document.hidden)return;const dt=Math.m
  sa=top();const z=size();if(RM.matches||lv<=sa+1){const k=w+'|'+h+'|'+lv;if(k==still&&!z)return;still=k}else still='';paint(RM.matches?2:wt)};
 requestAnimationFrame(step)}
 // ---- quiet music for the background. The tune is our own. Every sound is made here on the phone, so there is nothing to fetch. It is mixed into one loop, and the end of each note runs on into the start, so there is no gap
-const MU=(()=>{const BT=60/72,BARS=32,LEN=BARS*4*BT,SR=32000;
- // two chords a bar: bass note, then the keys
- const V={Em:[40,55,59,62,66],A:[33,55,59,61,66],As:[33,55,59,62,64],D:[38,54,57,61,64],Bm:[35,54,57,61,62],G:[43,54,57,59,62],Am:[33,55,59,60,64],D7:[38,54,59,60,64],Gm:[43,57,58,62,65],C:[36,57,58,62,64],F:[41,55,57,60,64]},
- CA='Em A Em A D Bm G A',CB='Am D7 G G Gm C F F Em A D Bm Em Em As A',CH=[CA,CA,CA,CA,CB,CA,CA].join(' ').split(' '),
- // the tune: beat, note, length, one line a bar
- TA=[[.5,71,.45,1,74,.45,1.5,78,1.2,3,76,.4,3.5,73,.4],[0,74,.9,1.5,71,.4,2,69,1.6],[.5,66,.4,1,69,.4,1.5,73,.45,2,74,.9,3,73,.4,3.5,69,.4],[0,71,1.7,2.5,69,.3,3,71,.3,3.5,73,.4],[.5,71,.45,1,74,.45,1.5,78,1.2,3,79,.35,3.5,78,.35],[0,76,.9,1.5,74,.4,2,73,.6,2.75,74,.2,3,76,.8],[.5,78,.4,1,76,.4,1.5,73,.4,2,74,1.4,3.5,71,.4],[0,69,.8,1,71,.4,1.5,66,1.1,3,81,.13,3.5,81,.13]],
- TB=[[0,76,1.4,1.5,74,.4,2,71,1.6],[.5,74,.4,1,71,.4,1.5,69,.4,2,71,1.6],[0,74,1.4,1.5,72,.4,2,69,1.6],[.5,72,.4,1,69,.4,1.5,67,.4,2,69,1.6],[0,67,.4,.5,71,.4,1,74,.4,1.5,78,1.1,3,76,.8],[0,73,1.3,1.5,69,.4,2,74,1.6],[.5,76,.3,1,78,.3,1.5,79,1,3,78,.4,3.5,74,.4],[0,76,2.3]],
- // the last time round it leaves room, and only answers
- TC=[[1.5,81,.13,2,78,.13,2.5,74,.3],[],[1.5,81,.13,2,78,.13,2.5,73,.3],[],...TA.slice(4)],TN=[...TA,...TA,...TB,...TC];
+const MU=(()=>{// the notes, and how to make each sound. This part runs in a worker, so the page never waits for it
+ const core=()=>{const SR=32000,
+ // bass note, then the keys
+ V={Em:[40,55,59,62,66],A:[33,55,59,61,66],As:[33,55,59,62,64],D:[38,54,57,61,64],Bm:[35,54,57,61,62],G:[43,54,57,59,62],Am:[33,55,59,60,64],D7:[38,54,59,60,64],Gm:[43,57,58,62,65],C:[36,57,58,62,64],F:[41,55,57,60,64]},
+ // each song: beats a minute, beats a bar, swing, how the keys, bass and drums go in every bar, the chords, and the tune (beat, note, length)
+ SG=[
+ {n:'Calm bubbles',bpm:76,m:4,sw:.05,k:[[0,.42,0,.9],[.5,1.15,0,1],[1.75,.4,1,.7],[2.25,1.2,1,1],[3.5,.42,1,.75,1]],b:[[0,0,1.95],[2,0,1.95]],d:[0],c:[1,3],h:[0,.5,1,1.5,2,2.5,3,3.5],
+  form:'AABA',ch:{A:'Em/A Em/A D/Bm G/A Em/A Em/A D/Bm G/A',B:'Am/D7 G Gm/C F Em/A D/Bm Em As/A'},
+  A:[[0,71,.45,.5,74,.45,1,78,1.8,3,76,.45,3.5,73,.4],[0,74,1.4,1.5,71,.45,2,69,1.7],[0,66,.45,.5,69,.45,1,73,.95,2,74,.95,3,73,.45,3.5,69,.4],[0,71,1.7,2,69,.95,3,71,.45,3.5,73,.4],[0,71,.45,.5,74,.45,1,78,1.8,3,79,.45,3.5,78,.4],[0,76,1.4,1.5,74,.45,2,73,.95,3,76,.9],[0,78,.45,.5,76,.45,1,73,.95,2,74,1.4,3.5,71,.4],[0,71,.45,.5,69,.45,1,66,.95,2,69,.9,3,81,.14,3.5,81,.14]],
+  B:[[0,76,1.4,1.5,74,.45,2,71,1.7],[0,74,.45,.5,71,.45,1,69,.95,2,71,1.7],[0,74,1.4,1.5,72,.45,2,69,1.7],[0,72,.45,.5,69,.45,1,67,.95,2,69,1.7],[0,67,.45,.5,71,.45,1,74,.45,1.5,78,1.4,3,76,.9],[0,73,1.4,1.5,69,.45,2,74,1.7],[0,76,.45,.5,78,.45,1,79,.95,2,78,.95,3,74,.9],[0,76,2.6]]}],
+ len=g=>{const S=SG[g];return 32*S.m*60/S.bpm},
  // [what, seconds, note, seconds long, how loud, left to right]
- const score=()=>{const o=[],R=(k=>()=>(k=k*16807%2147483647)/2147483647)(77),ad=(i,bar,t,n,d,v,pan)=>o.push([i,(bar*4+t+(t%1==.5?.06:0))*BT+(i=='l'?0:(R()-.5)*.008),n,d*BT,v*(.93+R()*.14),pan]);
-  for(let b=0;b<BARS;b++){const s=b>>3,a=V[CH[b*2]],c=V[CH[b*2+1]],K=(t,d,q,v)=>q.slice(1).forEach((n,k)=>ad('k',b,t,n,d,v,-.3+k*.2));
-   K(0,.3,a,.9);K(.5,.95,a,1);K(1.75,.2,c,.7);K(2.25,1,c,1);if(b%2)K(3.5,.25,c,.75);
-   for(const[t,q]of[[0,a],[2,c]]){ad('b',b,t,q[0],.8,1,0);ad('b',b,t+1,q[0],.5,.8,0)}
-   if(s!=3||b%8>3){ad('d',b,0,36,.2,1,0);ad('d',b,b%2?2.5:2.25,36,.2,.75,0)}ad('c',b,1,37,.1,.8,.15);ad('c',b,3,37,.1,1,.15);if(b%4==3)ad('c',b,3.75,37,.1,.5,.15);
-   for(const t of[.5,1.5,2.5,3.5])ad('h',b,t,42,.1,t%2==1.5?1:.65,-.25);if(b%2)ad('h',b,2.75,42,.1,.4,-.25);
-   const T=TN[b];for(let i=0;i<T.length;i+=3)ad('l',b,T[i],T[i+1],T[i+2],1,.05)}
-  // the lead slides in from the note before when the two are close
-  let p=null;for(const x of o)if(x[0]=='l'){x[6]=p&&x[1]-p[1]-p[3]<.12&&Math.abs(p[2]-x[2])<6?p[2]:x[2]-1;p=x}return o};
- let buf=null,src=null,gn=null,cx=null,bad=0;
- const make=async()=>{const N=Math.round(LEN*SR),TP=2*Math.PI,hz=n=>440*2**((n-69)/12),L=new Float32Array(N),Rt=new Float32Array(N),rl=new Float32Array(N),rr=new Float32Array(N),K={};
+ score=g=>{const S=SG[g],BT=60/S.bpm,o=[],ad=(i,bar,t,n,d,v,pan)=>o.push([i,(bar*S.m+t+(t%1==.5?S.sw:0))*BT,n,d*BT,v,pan]);
+  [...S.form].forEach((f,q)=>S.ch[f].split(' ').forEach((cs,e)=>{const b=q*8+e,P=cs.split('/').map(x=>V[x]),at=t=>P[P.length>1&&t>=S.m/2?1:0];
+   for(const[t,d,w,v,o]of S.k)if(!o||e%2)P[P.length>1?w:0].slice(1).forEach((n,k)=>ad('k',b,t,n,d,v,-.3+k*.2));
+   for(const[t,up,d]of S.b){const n=at(t)[0];ad('b',b,t,up?(n>40?n-5:n+7):n,d,t?.8:1,0)}
+   // small sounds, the same four bars each time: a faint paper snare, a bubble, two wood taps, a soft shh. They sit where the tune holds a note
+   const u=e%4;if(e%2)ad('sn',b,3,1,.1,.4,.12);if(u==1){ad('bu',b,2.5,69,.1,.8,-.45);ad('bu',b,3.5,74,.1,1,-.45)}
+   if(u==3&&e!=7){ad('w',b,1,86,.1,.8,.5);ad('w',b,1.25,81,.1,.65,.5)}if(u==0)ad('sh',b,3.5,1,.4,1,-.2);
+   // four boops fall down the chord at the end of every eight bars
+   if(e==7)[0,1,2,3].forEach(k=>ad('bo',b,(f=='B'?3:2)+k*.25,[81,76,73,69][k],.12,1-k*.12,-.4+k*.27));
+   // a sprinkle of plucked strings the second and last time round, resting where the wood taps are
+   if(q%2)for(const[t,k]of[[[1,2],[3,1]],[[1,1],[1.5,2]],[[1,2],[3,1]],[]][u])ad('pz',b,t,P[P.length>1&&t>=2?1:0][k+1],.4,t==1?1:.85,-.4);
+   // soft violins from the middle on: two long notes, held across when the chord allows it
+   if(q>1)for(const k of[1,3]){const x=P[0][k+1],y=P[P.length-1][k+1],pn=k==1?-.5:.5;if(x==y)ad('vn',b,0,x,4,q==2?1:.8,pn);else{ad('vn',b,0,x,2,q==2?1:.8,pn);ad('vn',b,2,y,2,q==2?1:.8,pn)}}
+   // a quiet held chord ties it together
+   for(const h of P.length>1?[0,2]:[0])at(h).slice(1).forEach((n,k)=>ad('p',b,h,n,P.length>1?2:4,q>1?.1:.2,k%2?.55:-.55));
+   for(const t of S.h)ad('h',b,t,42,.1,t%1?.8:.35,-.25);
+   const T=S[f][e];for(let i=0;i<T.length;i+=3){{const nx=i+3<T.length?T[i+3]:S.m+((S[S.form[q+(e>6)]]||S.A)[(e+1)%8][0]),g=nx-T[i]-T[i+2];
+    // a note is held until the next one starts, unless there is meant to be a gap
+    ad('l',b,T[i],T[i+1],g<.4&&T[i+2]>.3?nx-T[i]:T[i+2],T[i]%1?.9:1,.05)}
+    // the last time round, a second voice sings a chord note underneath the long notes
+    if(q==3&&T[i+2]>.9){const c=at(T[i]).slice(1).flatMap(n=>[n,n+12]).filter(n=>n<=T[i+1]-3&&n>T[i+1]-10);if(c.length)ad('v',b,T[i],Math.max(...c),T[i+2],.42,-.35)}}}));
+  o.sort((a,b)=>a[1]-b[1]);const p={};for(const x of o)if(x[0]=='l'||x[0]=='v'){const y=p[x[0]];x[6]=y&&x[1]-y[1]-y[3]<.12&&Math.abs(y[2]-x[2])<4?y[2]:x[2]-.5;p[x[0]]=x}return o},
+ mix=sg=>{const LEN=len(sg),N=Math.round(LEN*SR),TP=2*Math.PI,SN=Float32Array.from({length:8192},(_,i)=>Math.sin(i*2*Math.PI/8192)),TI=8192/2/Math.PI,hz=n=>440*2**((n-69)/12),L=new Float32Array(N),Rt=new Float32Array(N),rl=new Float32Array(N),rr=new Float32Array(N),K={};
   let q=5;const ns=()=>(q=q*16807%2147483647)/1073741823-1,
   // each sound is worked out once and then reused. The numbers are [times the note, how loud]
-  tone=(f,fr,sl,len,ev,P,vib)=>{const n=Math.ceil(len*SR),o=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const t=i/SR,g=t<sl?fr*(f/fr)**(t/sl):f;p+=TP*(vib&&t>.3?g*(1+.005*Math.min(1,(t-.3)/.4)*Math.sin(TP*5*t)):g)/SR;let y=0;for(const[m,a]of P)y+=a*Math.sin(p*m);o[i]=y*ev(t)}return o},
+  tone=(f,fr,sl,len,ev,P,vib)=>{const n=Math.ceil(len*SR),o=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const t=i/SR,g=t<sl?fr*(f/fr)**(t/sl):f;p+=TP*(vib&&t>.3?g*(1+.005*Math.min(1,(t-.3)/.4)*Math.sin(TP*5*t)):g)/SR;let y=0;for(const[m,a]of P)y+=a*SN[p*m*TI&8191];o[i]=y*ev(t)}return o},
   ev=(at,sus,dc,d,rel)=>{const x=t=>t<at?t/at:sus+(1-sus)*Math.exp((at-t)/dc),e=x(d);return t=>t<d?x(t):e*Math.exp((d-t)/rel)*(t>d+rel*5?Math.max(0,1-(t-d-rel*5)/rel):1)},
   hiss=(f,Q,dc,len)=>{const n=Math.ceil(len*SR),o=new Float32Array(n),w=TP*f/SR,a=Math.sin(w)/2/Q,b1=-2*Math.cos(w)/(1+a),b2=(1-a)/(1+a),b0=a/(1+a);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<n;i++){const x=ns(),y=b0*(x-x2)-b1*y1-b2*y2;x2=x1;x1=x;y2=y1;y1=y;o[i]=y*Math.min(1,i/24)*Math.exp(-i/SR/dc)}return o},
-  mk={k:(n,d)=>tone(hz(n),1,0,d+.3,ev(.012,.6,.35,d,.05),[[1,.08],[2,.019],[3,-.007],[1.003,.028]]),
-   b:(n,d)=>tone(hz(n),hz(n)*.94,.05,d+.3,ev(.014,.7,.25,d,.05),[[1,.15],[2,.08],[3,-.03],[4,.012]]),
-   l:(n,d,f)=>tone(hz(n),hz(f),.045,d+.35,ev(.022,.72,.4,d,.055),[[1,.135],[2,.01],[3,.005]],d>.7),
-   d:()=>tone(50,120,.07,.32,t=>Math.min(1,t/.003)*Math.exp(-t/.06),[[1,.32]]),
+  VP=[[1,1],[2,.75],[3,.5],[4,.26],[5,.2],[6,.17],[7,.12],[8,.07],[9,.04]],VW=SN.map((_,i)=>VP.reduce((y,[m,a])=>y+a*SN[i*m&8191],0)),
+  // a tone that slides from one note to another
+  sl=(f,g,ln,dc,ho,lv)=>tone(f,g,ln,dc*6,t=>Math.min(1,t/.004)*Math.exp(-Math.max(0,t-ho)/dc),[[1,lv],[2,lv*.12]]),
+  mk={pz:n=>{const o=tone(hz(n),hz(n)*1.012,.03,.6,t=>Math.min(1,t/.004)*(.75*Math.exp(-t/.075)+.25*Math.exp(-t/.2)),[[1,.17]]);[[2,.2,.05],[3,.11,.04],[4,.09,.035],[5,.06,.03],[6,.02,.03]].forEach(([m,a,dc])=>{const h=tone(hz(n)*m,1,0,.3,t=>Math.min(1,t/.002)*Math.exp(-t/dc),[[1,.17*a]]);for(let i=0;i<h.length;i++)o[i]+=h[i]});const z=hiss(1400,.7,.006,.05);for(let i=0;i<z.length;i++)o[i]+=z[i]*.06;return o},
+   // three players, each a little out of tune and with its own slow wobble
+   vn:(n,d)=>{const e=t=>(t<.55?Math.sin(Math.PI/2*t/.55)**2:1)*(t<d?1:Math.exp((d-t)/.28)),L=d+1.6,o=new Float32Array(Math.ceil(L*SR));[[1,5.1,0],[1.0032,5.6,1.7],[.9971,4.7,3.4]].forEach(([dt,w,ph],v)=>{const f=hz(n)*dt;let p=ph;for(let i=0;i<o.length;i++){const t=i/SR;p+=TP*f*(1+.0028*Math.min(1,t/.8)*Math.sin(TP*w*t+ph))/SR;o[i]+=VW[p*TI&8191]*e(t)*.0062}});return o},
+   p:(n,d)=>tone(hz(n),1,0,d+2.2,t=>Math.min(1,t/.45)**2*(t<d?1:Math.exp((d-t)/.4)),[[1,.016],[1.004,.014],[2,.003]]),
+   sn:()=>{const a=hiss(2700,.7,.022,.16),b=sl(185,260,.02,.02,0,.05);for(let i=0;i<b.length&&i<a.length;i++)a[i]=a[i]*.25+b[i];return a},
+   bu:n=>sl(hz(n)*1.9,hz(n)*.75,.055,.018,.035,.075),bo:n=>sl(hz(n),hz(n)*1.35,.03,.04,.02,.1),w:n=>sl(hz(n),hz(n)*1.08,.01,.016,0,.14),
+   sh:()=>{const a=hiss(8500,.5,9,.5);for(let i=0;i<a.length;i++){const t=i/a.length;a[i]*=.032*Math.sin(Math.PI*t**.6)}return a},
+   k:(n,d)=>tone(hz(n),1,0,d+.9,ev(.014,.62,.4,d,.13),[[1,.08],[2,.019],[3,-.007],[1.003,.028]]),
+   b:(n,d)=>tone(hz(n),1,0,d+.8,ev(.04,.8,.4,d,.12),[[1,.095],[2,.075],[3,-.03],[4,.012]]),
+   l:(n,d,f)=>tone(hz(n),hz(f),.045,d+.7,ev(.024,.74,.45,d,.1),[[1,.135],[2,.01],[3,.005]],d>.7),
+   v:(n,d,f)=>mk.l(n,d,f),
+   d:()=>tone(50,85,.06,.32,t=>Math.min(1,t/.008)*Math.exp(-t/.07),[[1,.2]]),
    c:()=>hiss(1900,1.6,.013,.1),h:()=>hiss(8200,.8,.015,.1)},
-  G={c:.42,h:.05},room={k:.13,b:0,l:.24,d:.02,c:.12,h:.04};
-  let k=0;for(const[i,t0,n,d,v,pan,fr]of score()){const s=K[[i,n,d.toFixed(3),fr]]??=mk[i](n,d,fr),g=v*(G[i]||1),a=(pan+1)*Math.PI/4,gl=g*Math.cos(a)*1.2,gr=g*Math.sin(a)*1.2,w=room[i];
+  G={c:.4,h:.075,pz:.62},room={pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
+  for(const[i,t0,n,d,v,pan,fr]of score(sg)){const s=K[[i,n,d.toFixed(3),fr]]??=mk[i](n,d,fr),g=v*(G[i]||1),a=(pan+1)*Math.PI/4,gl=g*Math.cos(a)*1.2,gr=g*Math.sin(a)*1.2,w=room[i];
    // a note that runs past the end carries on at the start
-   let p=((Math.round(t0*SR)%N)+N)%N;for(let j=0;j<s.length;j++){const x=s[j];L[p]+=x*gl;Rt[p]+=x*gr;if(w){rl[p]+=x*gl*w;rr[p]+=x*gr*w}if(++p==N)p=0}
-   if(++k%60==0)await new Promise(r=>setTimeout(r))}
+   let p=((Math.round(t0*SR)%N)+N)%N;for(let j=0;j<s.length;j++){const x=s[j];L[p]+=x*gl;Rt[p]+=x*gr;if(w){rl[p]+=x*gl*w;rr[p]+=x*gr*w}if(++p==N)p=0}}return[L,Rt,rl,rr]};
+ return{SR,V,SG,len,score,mix}},c=core(),{SR,V,SG,len,score}=c;
+ let buf=null,src=null,gn=null,cx=null,bad=0;
+ const make=async(sg=0)=>{const[L,Rt,rl,rr]=await new Promise(y=>{const here=()=>y(c.mix(sg));try{const u=URL.createObjectURL(new Blob([`const c=(${core})();onmessage=e=>{const r=c.mix(e.data);postMessage(r,r.map(x=>x.buffer))}`])),w=new Worker(u);w.onmessage=e=>{y(e.data);w.terminate();URL.revokeObjectURL(u)};w.onerror=here;w.postMessage(sg)}catch{here()}}),
+   LEN=len(sg),N=L.length;let q=9;const ns=()=>(q=q*16807%2147483647)/1073741823-1;
   // a small soft room, worked out from a loop that is already running
   const C=new(window.OfflineAudioContext||webkitOfflineAudioContext)(2,N+2*SR,SR),ir=C.createBuffer(2,SR*1.6,SR),cv=C.createConvolver(),wb=C.createBuffer(2,N,SR),sr=C.createBufferSource();for(const h of[0,1]){const d=ir.getChannelData(h);for(let i=0;i<d.length;i++)d[i]=ns()*Math.exp(-i/SR*4.6)*(i<400?i/400:1);wb.getChannelData(h).set(h?rr:rl)}
   cv.buffer=ir;sr.buffer=wb;sr.loop=true;sr.connect(cv).connect(C.destination);sr.start(0,LEN-2);const w=await new Promise(y=>{C.oncomplete=e=>y(e.renderedBuffer);C.startRendering()}),z=C.createBuffer(2,N,SR);
   for(const h of[0,1]){const o=z.getChannelData(h),a=h?Rt:L,b=w.getChannelData(h);for(let i=0;i<N;i++)o[i]=a[i]+b[i+2*SR]}return z};
- // on: whether it should be heard now. It fades in and out, and is only made once it is wanted
+ // on: whether it should be heard now. It fades in and out, and is made as soon as the page opens, so the first tap can start it
+ let pr=null;const prep=()=>pr??=make();
  const set=on=>{if(!on){if(gn&&src){gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(0,cx.currentTime,.25);const c=cx;clearTimeout(set.t);set.t=setTimeout(()=>{if(!set.on)c.suspend?.()},1200)}set.on=false;return}
-  if(set.on)return;set.on=true;clearTimeout(set.t);if(!cx)return;const go=()=>{if(!set.on)return;cx.resume?.();if(!src){src=cx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gn);src.start()}gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(.45,cx.currentTime,.9)};
-  if(buf)return go();if(bad==1)return;bad=1;make().then(b=>{buf=b;bad=0;go()}).catch(()=>{bad=2})},
+  if(set.on)return;set.on=true;clearTimeout(set.t);if(!cx)return;const go=()=>{if(!set.on)return;cx.resume?.();if(!src){src=cx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gn);src.start()}gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(.45,cx.currentTime,.2)};
+  if(buf)return go();if(bad==1)return;bad=1;prep().then(b=>{buf=b;bad=0;go()}).catch(()=>{bad=2})},
  // a phone only lets sound start from a tap
  wake=()=>{if(!cx)try{if(navigator.audioSession)navigator.audioSession.type='ambient';cx=new(window.AudioContext||webkitAudioContext);gn=cx.createGain();gn.gain.value=0;gn.connect(cx.destination);if(set.on){set.on=false;set(true)}}catch{}else if(set.on&&cx.state!='running')cx.resume?.()};
- return{make,LEN,score,set,wake,get state(){return[!!buf,set.on,cx?.state,gn?.gain.value]}}})();
+ return{prep,make,len,SG,V,score,set,wake,get state(){return[!!buf,set.on,cx?.state,gn?.gain.value]}}})();
 // it stops when the app is put away
-let mus=get('mus',true);const muGo=()=>MU.set(mus&&!document.hidden&&$('login').hidden);
+let mus=get('mus',true);if(mus)MU.prep().catch(()=>{});const muGo=()=>MU.set(mus&&!document.hidden&&$('login').hidden);
 document.addEventListener('visibilitychange',muGo);for(const k of['touchend','click'])addEventListener(k,()=>{MU.wake();muGo()},{passive:true});
 // ---- little sounds, made on the spot. Off until you turn them on
 let AC=null;const beep=L=>{if(!snd)return;try{AC??=new(window.AudioContext||webkitAudioContext);AC.resume();const t=AC.currentTime;for(const[f,a,d,g]of L){const o=AC.createOscillator(),q=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+a);o.frequency.exponentialRampToValueAtTime(f*1.06,t+a+d);q.gain.setValueAtTime(0,t+a);q.gain.linearRampToValueAtTime(g||.09,t+a+.008);q.gain.exponentialRampToValueAtTime(.0008,t+a+d);o.connect(q).connect(AC.destination);o.start(t+a);o.stop(t+a+d+.02)}}catch{}},
