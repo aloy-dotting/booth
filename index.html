@@ -384,6 +384,8 @@ header,.hm>header{padding-left:30px!important;padding-right:28px!important}
 @media(min-width:744px) and (min-height:600px){.cl:empty{display:none}.cl:empty+.cl{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#home .go,.evp .go{padding-left:8px;padding-right:8px;white-space:nowrap}}
 @media(min-width:744px) and (max-width:999px) and (min-height:600px){#grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.pda{height:100px}.pd1 .pda{height:126px}.pda .tp{zoom:1.2}.pd1 .pda .tp{zoom:1.65}.pda .tp.print{zoom:1.05}.pd1 .pda .tp.print{zoom:1.4}}
 @media(min-width:744px) and (min-height:600px){.ol .l>.nu{margin-left:auto}}
+/* choose the tune */
+.sets .tun{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 14px 52px}.sets .tun button{display:block;width:auto;min-height:46px;padding:0 8px;text-align:center;font-size:15.5px;border:1px solid #ccd1d7!important;border-radius:9px;background:var(--lf);box-shadow:var(--ls);color:var(--ink)}.sets .tun [aria-pressed=true]{color:#1f96c4;background:linear-gradient(#f3f7f9,#e6eaec);border-color:#a9cfdd!important;box-shadow:inset 0 1px 2px #aeb3bb66,0 0 0 2.5px #f3f5f6,0 0 0 4.5px #8fcde3,0 5px 7px #4a50602e}.sets [data-mus][aria-checked=false]+.tun{display:none}.sets .tun+button{border-top:1px solid #d5d7d9}
 </style></head><body>
 <i id="sat"></i><canvas id="sea" aria-hidden="true"></canvas><div id="boot" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M13.500 33.5L6.800 20.2c-1-2.1-.2-4.3 1.6-5.2 1.9-.9 4-.1 5 1.9l4.700 9.6L11.900 10c-.8-2.2.2-4.4 2.2-5.2s4.200.2 5 2.3l6.300 16.2-3-15.5c-.4-2.2 1-4.2 3.1-4.6s4.100.9 4.6 3.1l4 17.3-1.1-10.4c-.2-2.1 1.2-3.9 3.2-4.1 2.1-.2 3.9 1.2 4.2 3.3l2.300 18.9c1 9.3-4 17.2-12.3 20-7.3 2.4-14.6-.1-19.9-6.1L3.400 36.7c-1.3-1.6-1.1-3.9.5-5.1 1.5-1.2 3.5-1.1 5 .2z"/></svg><b id="bw" hidden>Welcome Back!</b><strong id="bn">Bluth</strong></div><div id="login" hidden><div class="in"><form autocomplete="on"><div class="brand"><i class="msc" aria-hidden="true"></i><h1>Bluth</h1></div>
 <div id="urlBox"><label for="url">Connection link (once)</label><input id="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://script.google.com/…/exec"></div>
@@ -738,8 +740,8 @@ function evTap(d){const id=evp?.id;if(d.td){tdD=d.td;draw()}else if(d.wk){tdW+=+
  else if('evus'in d){const e=evOf(view(),id);keepP(P=>usual(e).forEach(([n,d],i)=>P.k.push({i:Date.now().toString(36)+'u'+i,n:enc(n),d,e:id})))}
  else if(d.evgo){const e=evOf(view(),d.evgo);if(e.a&&e.a>today()&&!d.sure){pop('Start selling now?',`<p class="mut">${esc(e.name)} is on ${span(e.a,e.b)}. Orders you take today will count as Day 1.</p><button class="go" data-evgo="${esc(e.id)}" data-sure="1">Start Day 1 now</button>`,'<button class="lk" data-close>Not yet</button>')}else{close();evStart(d.evgo)}}
  else if(d.evdel){const p=view().plan,q=p.e[d.evdel],k=p.k.filter(k=>k.e==d.evdel);page='home';keepP(P=>{delete P.e[d.evdel];P.k=P.k.filter(x=>x.e!=d.evdel)});undoP=P=>{P.e[d.evdel]=q;P.k.push(...k)};toast('<span>Event deleted</span><button data-evdy>Undo</button>')}
- else if('set'in d)setSheet();else if('me'in d)pop('Your name',`<div class="f"><div><label for="men">Name or shop name</label><input id="men" maxlength="30" autocomplete="off" value="${esc(meN)}"></div><p class="err" id="everr" hidden></p><button class="go" data-mes>Save</button></div>`);else if('mes'in d){const n=$('men').value.trim();if(!n)return $('men').focus();close();setMe(n);toast('<span>Name saved</span>')}}
-let undoP=null;const setSheet=()=>pop('Settings',`<div class="sets"><button class="who" data-me><i class="si"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.500c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></svg></i><span>Your name</span><small>${esc(meN||'Add')}</small></button>${demo?'':`<button role="switch" aria-checked="${tst}" data-test><i class="si"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.800 18a2 2 0 0 0 1.800 3h10.800a2 2 0 0 0 1.800-3L14 9V3M7.500 14.500h9"/></svg></i><span>Test mode</span><i class="sw"></i></button>`}<button role="switch" aria-checked="${snd}" data-snd><i class="si"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/></svg></i><span>Sounds</span><i class="sw"></i></button><button role="switch" aria-checked="${mus}" data-mus><i class="si"><svg viewBox="0 0 24 24"><path d="M9 18V5.500L19.500 3.500V16M9 18a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0zM19.500 16a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0z"/></svg></i><span>Music</span><i class="sw"></i></button>${demo?'<button data-exit><i class="si"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/></svg></i><span>Exit sample</span></button>':tst?'':'<button data-lock><i class="si"><svg viewBox="0 0 24 24"><path d="M6 10.500h12a1.500 1.500 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500H6A1.500 1.500 0 0 1 4.500 19v-7A1.500 1.500 0 0 1 6 10.500zM8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500"/></svg></i><span>Lock</span></button>'}</div>`);
+ else if('set'in d){setSheet();if(mus)tuN.forEach((_,i)=>MU.prep(i).catch(()=>{}))}else if('me'in d)pop('Your name',`<div class="f"><div><label for="men">Name or shop name</label><input id="men" maxlength="30" autocomplete="off" value="${esc(meN)}"></div><p class="err" id="everr" hidden></p><button class="go" data-mes>Save</button></div>`);else if('mes'in d){const n=$('men').value.trim();if(!n)return $('men').focus();close();setMe(n);toast('<span>Name saved</span>')}}
+let undoP=null;const setSheet=()=>pop('Settings',`<div class="sets"><button class="who" data-me><i class="si"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.500c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></svg></i><span>Your name</span><small>${esc(meN||'Add')}</small></button>${demo?'':`<button role="switch" aria-checked="${tst}" data-test><i class="si"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.800 18a2 2 0 0 0 1.800 3h10.800a2 2 0 0 0 1.800-3L14 9V3M7.500 14.500h9"/></svg></i><span>Test mode</span><i class="sw"></i></button>`}<button role="switch" aria-checked="${snd}" data-snd><i class="si"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/></svg></i><span>Sounds</span><i class="sw"></i></button><button role="switch" aria-checked="${mus}" data-mus><i class="si"><svg viewBox="0 0 24 24"><path d="M9 18V5.500L19.500 3.500V16M9 18a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0zM19.500 16a2.750 2.750 0 1 1-5.500 0 2.750 2.750 0 0 1 5.500 0z"/></svg></i><span>Music</span><i class="sw"></i></button><div class="tun" role="group" aria-label="Tune">${tuN.map((n,i)=>`<button data-tun="${i}" aria-pressed="${i==tun}">${n}</button>`).join('')}</div>${demo?'<button data-exit><i class="si"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/></svg></i><span>Exit sample</span></button>':tst?'':'<button data-lock><i class="si"><svg viewBox="0 0 24 24"><path d="M6 10.500h12a1.500 1.500 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500H6A1.500 1.500 0 0 1 4.500 19v-7A1.500 1.500 0 0 1 6 10.500zM8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500"/></svg></i><span>Lock</span></button>'}</div>`);
 // swipe the week
 {let p=null;$('home').addEventListener('touchstart',e=>{const t=e.touches[0];p=e.target.closest('.days')?[t.clientX,t.clientY]:null},{passive:true});$('home').addEventListener('touchend',e=>{if(!p)return;const t=e.changedTouches[0],x=t.clientX-p[0];const y=t.clientY-p[1];p=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))evTap({wk:x<0?1:-1})},{passive:true})}
 // ---- the hand: it shows where you tapped, then goes away
@@ -768,19 +770,32 @@ requestAnimationFrame(step)}
 const MU=(()=>{// the notes, and how to make each sound. This part runs in a worker, so the page never waits for it
  const core=()=>{const SR=32000,
  // bass note, then the keys
- V={Em:[40,55,59,62,66],A:[33,55,59,61,66],As:[33,55,59,62,64],D:[38,54,57,61,64],Bm:[35,54,57,61,62],G:[43,54,57,59,62],Am:[33,55,59,60,64],D7:[38,54,59,60,64],Gm:[43,57,58,62,65],C:[36,57,58,62,64],F:[41,55,57,60,64]},
+ V={Em:[40,55,59,62,66],A:[33,55,59,61,66],As:[33,55,59,62,64],D:[38,54,57,61,64],Bm:[35,54,57,61,62],G:[43,54,57,59,62],Am:[33,55,59,60,64],D7:[38,54,59,60,64],Gm:[43,57,58,62,65],C:[36,57,58,62,64],F:[41,55,57,60,64],Fs:[42,54,57,61,64]},
  // each song: beats a minute, beats a bar, swing, how the keys, bass and drums go in every bar, the chords, and the tune (beat, note, length)
  SG=[
  {n:'Calm bubbles',bpm:76,m:4,sw:.05,k:[[0,.42,0,.9],[.5,1.15,0,1],[1.75,.4,1,.7],[2.25,1.2,1,1],[3.5,.42,1,.75,1]],b:[[0,0,1.95],[2,0,1.95]],d:[0],c:[1,3],h:[0,.5,1,1.5,2,2.5,3,3.5],
   form:'AABA',ch:{A:'Em/A Em/A D/Bm G/A Em/A Em/A D/Bm G/A',B:'Am/D7 G Gm/C F Em/A D/Bm Em As/A'},
   A:[[0,71,.45,.5,74,.45,1,78,1.8,3,76,.45,3.5,73,.4],[0,74,1.4,1.5,71,.45,2,69,1.7],[0,66,.45,.5,69,.45,1,73,.95,2,74,.95,3,73,.45,3.5,69,.4],[0,71,1.7,2,69,.95,3,71,.45,3.5,73,.4],[0,71,.45,.5,74,.45,1,78,1.8,3,79,.45,3.5,78,.4],[0,76,1.4,1.5,74,.45,2,73,.95,3,76,.9],[0,78,.45,.5,76,.45,1,73,.95,2,74,1.4,3.5,71,.4],[0,71,.45,.5,69,.45,1,66,.95,2,69,.9,3,81,.14,3.5,81,.14]],
-  B:[[0,76,1.4,1.5,74,.45,2,71,1.7],[0,74,.45,.5,71,.45,1,69,.95,2,71,1.7],[0,74,1.4,1.5,72,.45,2,69,1.7],[0,72,.45,.5,69,.45,1,67,.95,2,69,1.7],[0,67,.45,.5,71,.45,1,74,.45,1.5,78,1.4,3,76,.9],[0,73,1.4,1.5,69,.45,2,74,1.7],[0,76,.45,.5,78,.45,1,79,.95,2,78,.95,3,74,.9],[0,76,2.6]]}],
+  B:[[0,76,1.4,1.5,74,.45,2,71,1.7],[0,74,.45,.5,71,.45,1,69,.95,2,71,1.7],[0,74,1.4,1.5,72,.45,2,69,1.7],[0,72,.45,.5,69,.45,1,67,.95,2,69,1.7],[0,67,.45,.5,71,.45,1,74,.45,1.5,78,1.4,3,76,.9],[0,73,1.4,1.5,69,.45,2,74,1.7],[0,76,.45,.5,78,.45,1,79,.95,2,78,.95,3,74,.9],[0,76,2.6]]},
+ {n:'Jelly',jy:1,bpm:116,m:4,sw:.04,k:[[1,.5,0,.8],[3,.5,1,.8],[3.5,.35,1,.55,1]],b:[[0,0,.95],[2,1,.8]],h:[.5,1.5,2.5,3.5],
+  form:'AABA',ch:{A:'D G Em A D Bm Em/A D',B:'G A Fs Bm Gm C Em A'},
+  A:[[0,69,.95,1,71,.45,1.5,69,.45,2,74,1.5],[0,71,.95,1,74,.45,1.5,71,.45,2,67,1.5],[0,67,.95,1,66,.45,1.5,67,.45,2,71,.95,3,74,.95],[0,73,1.45,1.5,71,.45,2,69,1.6],[0,69,.95,1,71,.45,1.5,69,.45,2,74,1.5],[0,74,.95,1,73,.45,1.5,74,.45,2,78,1.5],[0,76,.95,1,74,.45,1.5,71,.45,2,73,.95,3,76,.95],[0,74,1.4,2,69,.2,2.5,74,.2]],
+  B:[[0,71,1.9,2,74,.95,3,79,.95],[0,76,1.9,2,73,1.6],[0,69,1.9,2,73,.95,3,78,.95],[0,74,2.7],[0,70,1.9,2,74,.95,3,79,.95],[0,76,1.9,2,72,1.6],[0,71,.95,1,74,.95,2,79,1.7],[0,76,.95,1,73,.95,2,69,1.6]]}],
  len=g=>{const S=SG[g];return 32*S.m*60/S.bpm},
  // [what, seconds, note, seconds long, how loud, left to right]
- score=g=>{const S=SG[g],BT=60/S.bpm,o=[],ad=(i,bar,t,n,d,v,pan)=>o.push([i,(bar*S.m+t+(t%1==.5?S.sw:0))*BT,n,d*BT,v,pan]);
+ score=g=>{const S=SG[g],R=(k=>()=>(k=k*16807%2147483647)/2147483647)(77),LD=S.jy?'o':'l',BT=60/S.bpm,o=[],ad=(i,bar,t,n,d,v,pan)=>o.push([i,(bar*S.m+t+(t%1==.5?S.sw:0))*BT,n,d*BT,v,pan]);
   [...S.form].forEach((f,q)=>S.ch[f].split(' ').forEach((cs,e)=>{const b=q*8+e,P=cs.split('/').map(x=>V[x]),at=t=>P[P.length>1&&t>=S.m/2?1:0];
    for(const[t,d,w,v,o]of S.k)if(!o||e%2)P[P.length>1?w:0].slice(1).forEach((n,k)=>ad('k',b,t,n,d,v,-.3+k*.2));
    for(const[t,up,d]of S.b){const n=at(t)[0];ad('b',b,t,up?(n>40?n-5:n+7):n,d,t?.8:1,0)}
+   if(S.jy){const u=e%4,B=f=='B';
+    if(u==1)[0,.75,1.5].forEach((x,k)=>ad('dr',b,2.5+x,83-k*2,.2,[.8,.35,.15][k],[-.5,.4,-.2][k]));
+    if(u==3)ad('wb',b,e==7?1:2,e==7?50:57,.8,.9,.3);
+    if(u==2){ad('pp',b,3.25,78,.1,.7,.45);ad('pp',b,3.5,85,.1,.9,.45)}
+    // four quick stutters, then a sound played backwards that pulls into the next part
+    if(e==7){[0,1,2,3].forEach(k=>ad('gl',b,3+k*.125,P[0][4]+12,.06,1-k*.2,-.6+k*.4));ad('rv',b,2,P[0][2]+12,2,.9,-.2)}
+    // tiny fizz, like soda, only in the middle part
+    if(B)for(let k=0;k<7;k++)ad('fz',b,(R()*8|0)/2+R()*.2,[86,88,90,93,95,98][R()*6|0],.03,.35+R()*.65,R()*1.6-.8)}
+   else{
    // small sounds, the same four bars each time: a faint paper snare, a bubble, two wood taps, a soft shh. They sit where the tune holds a note
    const u=e%4;if(e%2)ad('sn',b,3,1,.1,.4,.12);if(u==1){ad('bu',b,2.5,69,.1,.8,-.45);ad('bu',b,3.5,74,.1,1,-.45)}
    if(u==3&&e!=7){ad('w',b,1,86,.1,.8,.5);ad('w',b,1.25,81,.1,.65,.5)}if(u==0)ad('sh',b,3.5,1,.4,1,-.2);
@@ -792,13 +807,13 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
    if(q>1)for(const k of[1,3]){const x=P[0][k+1],y=P[P.length-1][k+1],pn=k==1?-.5:.5;if(x==y)ad('vn',b,0,x,4,q==2?1:.8,pn);else{ad('vn',b,0,x,2,q==2?1:.8,pn);ad('vn',b,2,y,2,q==2?1:.8,pn)}}
    // a quiet held chord ties it together
    for(const h of P.length>1?[0,2]:[0])at(h).slice(1).forEach((n,k)=>ad('p',b,h,n,P.length>1?2:4,q>1?.1:.2,k%2?.55:-.55));
-   for(const t of S.h)ad('h',b,t,42,.1,t%1?.8:.35,-.25);
+   }for(const t of S.h)ad('h',b,t,42,.1,S.jy?.45:t%1?.8:.35,-.25);
    const T=S[f][e];for(let i=0;i<T.length;i+=3){{const nx=i+3<T.length?T[i+3]:S.m+((S[S.form[q+(e>6)]]||S.A)[(e+1)%8][0]),g=nx-T[i]-T[i+2];
     // a note is held until the next one starts, unless there is meant to be a gap
-    ad('l',b,T[i],T[i+1],g<.4&&T[i+2]>.3?nx-T[i]:T[i+2],T[i]%1?.9:1,.05)}
+    ad(LD,b,T[i],T[i+1],g<.4&&T[i+2]>.3?nx-T[i]:T[i+2],T[i]%1?.9:1,.05)}
     // the last time round, a second voice sings a chord note underneath the long notes
-    if(q==3&&T[i+2]>.9){const c=at(T[i]).slice(1).flatMap(n=>[n,n+12]).filter(n=>n<=T[i+1]-3&&n>T[i+1]-10);if(c.length)ad('v',b,T[i],Math.max(...c),T[i+2],.42,-.35)}}}));
-  o.sort((a,b)=>a[1]-b[1]);const p={};for(const x of o)if(x[0]=='l'||x[0]=='v'){const y=p[x[0]];x[6]=y&&x[1]-y[1]-y[3]<.12&&Math.abs(y[2]-x[2])<4?y[2]:x[2]-.5;p[x[0]]=x}return o},
+    if(q==3&&!S.jy&&T[i+2]>.9){const c=at(T[i]).slice(1).flatMap(n=>[n,n+12]).filter(n=>n<=T[i+1]-3&&n>T[i+1]-10);if(c.length)ad('v',b,T[i],Math.max(...c),T[i+2],.42,-.35)}}}));
+  o.sort((a,b)=>a[1]-b[1]);const p={};for(const x of o)if(x[0]=='l'||x[0]=='v'||x[0]=='o'){const y=p[x[0]];x[6]=y&&x[1]-y[1]-y[3]<.12&&Math.abs(y[2]-x[2])<4?y[2]:x[2]-.5;p[x[0]]=x}return o},
  mix=sg=>{const LEN=len(sg),N=Math.round(LEN*SR),TP=2*Math.PI,SN=Float32Array.from({length:8192},(_,i)=>Math.sin(i*2*Math.PI/8192)),TI=8192/2/Math.PI,hz=n=>440*2**((n-69)/12),L=new Float32Array(N),Rt=new Float32Array(N),rl=new Float32Array(N),rr=new Float32Array(N),K={};
   let q=5;const ns=()=>(q=q*16807%2147483647)/1073741823-1,
   // each sound is worked out once and then reused. The numbers are [times the note, how loud]
@@ -808,7 +823,13 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
   VP=[[1,1],[2,.75],[3,.5],[4,.26],[5,.2],[6,.17],[7,.12],[8,.07],[9,.04]],VW=SN.map((_,i)=>VP.reduce((y,[m,a])=>y+a*SN[i*m&8191],0)),
   // a tone that slides from one note to another
   sl=(f,g,ln,dc,ho,lv)=>tone(f,g,ln,dc*6,t=>Math.min(1,t/.004)*Math.exp(-Math.max(0,t-ho)/dc),[[1,lv],[2,lv*.12]]),
-  mk={pz:n=>{const o=tone(hz(n),hz(n)*1.012,.03,.6,t=>Math.min(1,t/.004)*(.75*Math.exp(-t/.075)+.25*Math.exp(-t/.2)),[[1,.17]]);[[2,.2,.05],[3,.11,.04],[4,.09,.035],[5,.06,.03],[6,.02,.03]].forEach(([m,a,dc])=>{const h=tone(hz(n)*m,1,0,.3,t=>Math.min(1,t/.002)*Math.exp(-t/dc),[[1,.17*a]]);for(let i=0;i<h.length;i++)o[i]+=h[i]});const z=hiss(1400,.7,.006,.05);for(let i=0;i<z.length;i++)o[i]+=z[i]*.06;return o},
+  // Jelly: a round flute with a bigger slide, a water drip, a wobble, a pip and pop, a stutter, a backwards note, fizz
+  mk={o:(n,d,f)=>tone(hz(n),hz(f),.06,d+.7,ev(.02,.8,.5,d,.09),[[1,.13],[2,.03],[3,.003]],d>1),
+   dr:n=>{const a=sl(hz(n),hz(n)*.42,.045,.05,.03,.085);return a},pp:n=>sl(hz(n),hz(n)*1.5,.02,.02,.012,.07),fz:n=>sl(hz(n)*1.2,hz(n)*.8,.02,.008,.01,.022),
+   gl:n=>sl(hz(n),hz(n),.01,.012,.035,.05),
+   wb:(n,d)=>{const N=Math.ceil(.75*SR),o=new Float32Array(N);let p=0;for(let i=0;i<N;i++){const t=i/SR,k=Math.exp(-t*4.5);p+=TP*hz(n)*(1+.16*k*Math.sin(TP*(11-5*t)*t))/SR;o[i]=.13*(Math.sin(p)+.25*Math.sin(2*p))*Math.min(1,t/.01)*k*Math.min(1,(.75-t)/.1)}return o},
+   rv:(n,d)=>{const N=Math.ceil(d*SR),o=new Float32Array(N);let p=0;for(let i=0;i<N;i++){const t=i/SR,x=t/d;p+=TP*hz(n)/SR;o[i]=.05*x**3*Math.min(1,(d-t)/.02)*(Math.sin(p)+.4*Math.sin(p*1.5)+.25*Math.sin(p*2))}return o},
+   pz:n=>{const o=tone(hz(n),hz(n)*1.012,.03,.6,t=>Math.min(1,t/.004)*(.75*Math.exp(-t/.075)+.25*Math.exp(-t/.2)),[[1,.17]]);[[2,.2,.05],[3,.11,.04],[4,.09,.035],[5,.06,.03],[6,.02,.03]].forEach(([m,a,dc])=>{const h=tone(hz(n)*m,1,0,.3,t=>Math.min(1,t/.002)*Math.exp(-t/dc),[[1,.17*a]]);for(let i=0;i<h.length;i++)o[i]+=h[i]});const z=hiss(1400,.7,.006,.05);for(let i=0;i<z.length;i++)o[i]+=z[i]*.06;return o},
    // three players, each a little out of tune and with its own slow wobble
    vn:(n,d)=>{const e=t=>(t<.55?Math.sin(Math.PI/2*t/.55)**2:1)*(t<d?1:Math.exp((d-t)/.28)),L=d+1.6,o=new Float32Array(Math.ceil(L*SR));[[1,5.1,0],[1.0032,5.6,1.7],[.9971,4.7,3.4]].forEach(([dt,w,ph],v)=>{const f=hz(n)*dt;let p=ph;for(let i=0;i<o.length;i++){const t=i/SR;p+=TP*f*(1+.0028*Math.min(1,t/.8)*Math.sin(TP*w*t+ph))/SR;o[i]+=VW[p*TI&8191]*e(t)*.0062}});return o},
    p:(n,d)=>tone(hz(n),1,0,d+2.2,t=>Math.min(1,t/.45)**2*(t<d?1:Math.exp((d-t)/.4)),[[1,.016],[1.004,.014],[2,.003]]),
@@ -821,12 +842,12 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
    v:(n,d,f)=>mk.l(n,d,f),
    d:()=>tone(50,85,.06,.32,t=>Math.min(1,t/.008)*Math.exp(-t/.07),[[1,.2]]),
    c:()=>hiss(1900,1.6,.013,.1),h:()=>hiss(8200,.8,.015,.1)},
-  G={c:.4,h:.075,pz:.62},room={pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
+  G={c:.4,h:.075,pz:.62},room={o:.26,dr:.5,wb:.3,pp:.4,gl:.4,rv:.3,fz:.5,pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
   for(const[i,t0,n,d,v,pan,fr]of score(sg)){const s=K[[i,n,d.toFixed(3),fr]]??=mk[i](n,d,fr),g=v*(G[i]||1),a=(pan+1)*Math.PI/4,gl=g*Math.cos(a)*1.2,gr=g*Math.sin(a)*1.2,w=room[i];
    // a note that runs past the end carries on at the start
    let p=((Math.round(t0*SR)%N)+N)%N;for(let j=0;j<s.length;j++){const x=s[j];L[p]+=x*gl;Rt[p]+=x*gr;if(w){rl[p]+=x*gl*w;rr[p]+=x*gr*w}if(++p==N)p=0}}return[L,Rt,rl,rr]};
  return{SR,V,SG,len,score,mix}},c=core(),{SR,V,SG,len,score}=c;
- let buf=null,src=null,gn=null,cx=null,bad=0;
+ let song=0,src=null,gn=null,cx=null;
  const make=async(sg=0)=>{const[L,Rt,rl,rr]=await new Promise(y=>{const here=()=>y(c.mix(sg));try{const u=URL.createObjectURL(new Blob([`const c=(${core})();onmessage=e=>{const r=c.mix(e.data);postMessage(r,r.map(x=>x.buffer))}`])),w=new Worker(u);w.onmessage=e=>{y(e.data);w.terminate();URL.revokeObjectURL(u)};w.onerror=here;w.postMessage(sg)}catch{here()}}),
    LEN=len(sg),N=L.length;let q=9;const ns=()=>(q=q*16807%2147483647)/1073741823-1;
   // a small soft room, worked out from a loop that is already running
@@ -834,15 +855,17 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
   cv.buffer=ir;sr.buffer=wb;sr.loop=true;sr.connect(cv).connect(C.destination);sr.start(0,LEN-2);const w=await new Promise(y=>{C.oncomplete=e=>y(e.renderedBuffer);C.startRendering()}),z=C.createBuffer(2,N,SR);
   for(const h of[0,1]){const o=z.getChannelData(h),a=h?Rt:L,b=w.getChannelData(h);for(let i=0;i<N;i++)o[i]=a[i]+b[i+2*SR]}return z};
  // on: whether it should be heard now. It fades in and out, and is made as soon as the page opens, so the first tap can start it
- let pr=null;const prep=()=>pr??=make();
+ const pr=[],bf=[],prep=(g=song)=>pr[g]??=make(g).then(b=>bf[g]=b);
  const set=on=>{if(!on){if(gn&&src){gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(0,cx.currentTime,.25);const c=cx;clearTimeout(set.t);set.t=setTimeout(()=>{if(!set.on)c.suspend?.()},1200)}set.on=false;return}
-  if(set.on)return;set.on=true;clearTimeout(set.t);if(!cx)return;const go=()=>{if(!set.on)return;cx.resume?.();if(!src){src=cx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gn);src.start()}gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(.45,cx.currentTime,.2)};
-  if(buf)return go();if(bad==1)return;bad=1;prep().then(b=>{buf=b;bad=0;go()}).catch(()=>{bad=2})},
+  if(set.on)return;set.on=true;clearTimeout(set.t);if(!cx)return;const go=()=>{if(!set.on)return;cx.resume?.();const buf=bf[song];if(!buf)return;if(src&&src.buffer!=buf){try{src.stop()}catch{}src.disconnect();src=null}if(!src){src=cx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gn);src.start()}gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(.45,cx.currentTime,.2)};
+  if(bf[song])return go();prep().then(go).catch(()=>{pr[song]=null})},
+ // choose the song. If it is playing, the new one takes over
+ pick=g=>{if(!SG[g]||g==song)return;song=g;if(set.on){if(gn){gn.gain.cancelScheduledValues(0);gn.gain.setTargetAtTime(0,cx.currentTime,.05)}setTimeout(()=>{if(set.on){set.on=false;set(true)}},160)}else prep().catch(()=>{})},
  // a phone only lets sound start from a tap
  wake=()=>{if(!cx)try{if(navigator.audioSession)navigator.audioSession.type='ambient';cx=new(window.AudioContext||webkitAudioContext);gn=cx.createGain();gn.gain.value=0;gn.connect(cx.destination);if(set.on){set.on=false;set(true)}}catch{}else if(set.on&&cx.state!='running')cx.resume?.()};
- return{prep,make,len,SG,V,score,set,wake,get state(){return[!!buf,set.on,cx?.state,gn?.gain.value]}}})();
+ return{pick,prep,make,len,SG,V,score,set,wake,get state(){return[!!bf[song],set.on,cx?.state,gn?.gain.value]}}})();
 // it stops when the app is put away
-let mus=get('mus',true);if(mus)MU.prep().catch(()=>{});const muGo=()=>MU.set(mus&&!document.hidden&&$('login').hidden);
+let mus=get('mus',true);const tuN=['Calm bubbles','Jelly'];let tun=tuN[get('tun',0)]?get('tun',0):0;MU.pick(tun);if(mus)MU.prep().catch(()=>{});const muGo=()=>MU.set(mus&&!document.hidden&&$('login').hidden);
 document.addEventListener('visibilitychange',muGo);for(const k of['touchend','click'])addEventListener(k,()=>{MU.wake();muGo()},{passive:true});
 // ---- little sounds, made on the spot. Off until you turn them on
 let AC=null;const beep=L=>{if(!snd)return;try{AC??=new(window.AudioContext||webkitAudioContext);AC.resume();const t=AC.currentTime;for(const[f,a,d,g]of L){const o=AC.createOscillator(),q=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+a);o.frequency.exponentialRampToValueAtTime(f*1.06,t+a+d);q.gain.setValueAtTime(0,t+a);q.gain.linearRampToValueAtTime(g||.09,t+a+.008);q.gain.exponentialRampToValueAtTime(.0008,t+a+d);o.connect(q).connect(AC.destination);o.start(t+a);o.stop(t+a+d+.02)}}catch{}},
@@ -1054,7 +1077,7 @@ document.addEventListener('click',e=>{if(e.target.className?.startsWith?.('ov')&
  if(['rko','rs','rpc','rpp','rwk','rwn','rwh','rgo'].some(k=>k in d))rkTap(d)
  else if(['ckt','ck','cks','ckn','cke','ckm','ckok','ckd','ckx','cku','cko','ckall','shot','shx'].some(k=>k in d))ckTap(d)
  else if(d.ch){page='check';mdl=null;$('toast').hidden=true;draw();ckT=d.ch;ckE=false;draw()}
- else if('allo'in d){page='earn';scope='all';allOrd=true;dayf=0;draw();setTimeout(()=>document.querySelector('[data-more=ord]')?.closest('.card')?.scrollIntoView({block:'start'}),80)}else if('mus'in d){mus=!mus;put('mus',mus);b.setAttribute('aria-checked',mus);MU.wake();muGo()}else if('snd'in d){snd=!snd;put('snd',snd);beep(SFX.open);setSheet()}
+ else if('allo'in d){page='earn';scope='all';allOrd=true;dayf=0;draw();setTimeout(()=>document.querySelector('[data-more=ord]')?.closest('.card')?.scrollIntoView({block:'start'}),80)}else if('tun'in d){tun=+d.tun;put('tun',tun);MU.pick(tun);document.querySelectorAll('[data-tun]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tun==tun))}else if('mus'in d){mus=!mus;put('mus',mus);b.setAttribute('aria-checked',mus);MU.wake();muGo()}else if('snd'in d){snd=!snd;put('snd',snd);beep(SFX.open);setSheet()}
  else if(d.t){page=d.t;mdl=null;pieS='';$('toast').hidden=true;scope='now';dayf=0;stf=qs=sr='';$('main').innerHTML='';draw()}
  else if(d.sum){smB=page=='ev';sm={id:d.sum,d:+d.day};page='sum';$('main').scrollTop=0;draw()}
  else if('home'in d){page=evp&&smB?'ev':'home';draw()}
