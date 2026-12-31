@@ -838,7 +838,6 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
    for(const[t,up,d]of S.b){const n=at(t)[0];ad('b',b,t,up?(n>40?n-5:n+7):n,d,t?.8:1,0)}
    if(S.jy){const u=e%4;
     if(u==1)[0,.75,1.5].forEach((x,k)=>ad('dr',b,2.5+x,83-k*2,.2,[.8,.35,.15][k],[-.5,.4,-.2][k]));
-    if(u==3)ad('wb',b,e==7?1:2,e==7?50:57,.8,.9,.3);
     // four quick stutters, then a sound played backwards that pulls into the next part
     if(e==7){[0,1,2,3].forEach(k=>ad('gl',b,3+k*.125,P[0][4]+12,.06,1-k*.2,-.6+k*.4));ad('rv',b,2,P[0][2]+12,2,.9,-.2)}}
    else{
@@ -869,11 +868,10 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
   VP=[[1,1],[2,.75],[3,.5],[4,.26],[5,.2],[6,.17],[7,.12],[8,.07],[9,.04]],VW=SN.map((_,i)=>VP.reduce((y,[m,a])=>y+a*SN[i*m&8191],0)),
   // a tone that slides from one note to another
   sl=(f,g,ln,dc,ho,lv)=>tone(f,g,ln,dc*6,t=>Math.min(1,t/.004)*Math.exp(-Math.max(0,t-ho)/dc),[[1,lv],[2,lv*.12]]),
-  // Jelly: a round flute with a bigger slide, a water drip, a wobble, a stutter, a backwards note
+  // Jelly: a round flute with a bigger slide, a water drip, a stutter, a backwards note
   mk={o:(n,d,f)=>tone(hz(n),hz(f),.06,d+.7,ev(.02,.8,.5,d,.09),[[1,.13],[2,.03],[3,.003]],d>1),
    dr:n=>{const a=sl(hz(n),hz(n)*.42,.045,.05,.03,.085);return a},
    gl:n=>sl(hz(n),hz(n),.01,.012,.035,.05),
-   wb:(n,d)=>{const N=Math.ceil(.75*SR),o=new Float32Array(N);let p=0;for(let i=0;i<N;i++){const t=i/SR,k=Math.exp(-t*4.5);p+=TP*hz(n)*(1+.16*k*Math.sin(TP*(11-5*t)*t))/SR;o[i]=.13*(Math.sin(p)+.25*Math.sin(2*p))*Math.min(1,t/.01)*k*Math.min(1,(.75-t)/.1)}return o},
    rv:(n,d)=>{const N=Math.ceil(d*SR),o=new Float32Array(N);let p=0;for(let i=0;i<N;i++){const t=i/SR,x=t/d;p+=TP*hz(n)/SR;o[i]=.05*x**3*Math.min(1,(d-t)/.02)*(Math.sin(p)+.4*Math.sin(p*1.5)+.25*Math.sin(p*2))}return o},
    pz:n=>{const o=tone(hz(n),hz(n)*1.012,.03,.6,t=>Math.min(1,t/.004)*(.75*Math.exp(-t/.075)+.25*Math.exp(-t/.2)),[[1,.17]]);[[2,.2,.05],[3,.11,.04],[4,.09,.035],[5,.06,.03],[6,.02,.03]].forEach(([m,a,dc])=>{const h=tone(hz(n)*m,1,0,.3,t=>Math.min(1,t/.002)*Math.exp(-t/dc),[[1,.17*a]]);for(let i=0;i<h.length;i++)o[i]+=h[i]});const z=hiss(1400,.7,.006,.05);for(let i=0;i<z.length;i++)o[i]+=z[i]*.06;return o},
    // three players, each a little out of tune and with its own slow wobble
@@ -888,7 +886,7 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
    v:(n,d,f)=>mk.l(n,d,f),
    d:()=>tone(50,85,.06,.32,t=>Math.min(1,t/.008)*Math.exp(-t/.07),[[1,.2]]),
    c:()=>hiss(1900,1.6,.013,.1),h:()=>hiss(8200,.8,.015,.1)},
-  G={c:.4,h:.075,pz:.62},room={o:.26,dr:.5,wb:.3,gl:.4,rv:.3,pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
+  G={c:.4,h:.075,pz:.62},room={o:.26,dr:.5,gl:.4,rv:.3,pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
   for(const[i,t0,n,d,v,pan,fr]of score(sg)){const s=K[[i,n,d.toFixed(3),fr]]??=mk[i](n,d,fr),g=v*(G[i]||1),a=(pan+1)*Math.PI/4,gl=g*Math.cos(a)*1.2,gr=g*Math.sin(a)*1.2,w=room[i];
    // a note that runs past the end carries on at the start
    let p=((Math.round(t0*SR)%N)+N)%N;for(let j=0;j<s.length;j++){const x=s[j];L[p]+=x*gl;Rt[p]+=x*gr;if(w){rl[p]+=x*gl*w;rr[p]+=x*gr*w}if(++p==N)p=0}}return[L,Rt,rl,rr]};
