@@ -835,7 +835,7 @@ requestAnimationFrame(step)}
 const MU=(()=>{// the notes, and how to make each sound. This part runs in a worker, so the page never waits for it
  const core=()=>{const SR=32000,
  // bass note, then the keys
- V={Em:[40,55,59,62,66],A:[33,55,59,61,66],As:[33,55,59,62,64],D:[38,54,57,61,64],Bm:[35,54,57,61,62],G:[43,54,57,59,62],Am:[33,55,59,60,64],D7:[38,54,59,60,64],Gm:[43,57,58,62,65],C:[36,57,58,62,64],F:[41,55,57,60,64],Fs:[42,54,57,61,64],Eh:[40,55,58,62,64],A7:[33,55,58,61,64],Dm:[38,53,57,60,64],Cm:[36,55,58,62,63],F7:[41,55,57,60,63],Bb:[34,53,57,60,62],Bz:[34,53,55,58,61],D9:[38,54,57,60,64],Bh:[35,53,57,59,62],E7:[40,56,59,62,65],Ad:[32,53,56,59,62],Ay:[33,55,60,64,67],Gy:[43,53,58,62,65]},
+ V={Em:[40,55,59,62,66],A:[33,55,59,61,66],As:[33,55,59,62,64],D:[38,54,57,61,64],Bm:[35,54,57,61,62],G:[43,54,57,59,62],Am:[33,55,59,60,64],D7:[38,54,59,60,64],Gm:[43,57,58,62,65],C:[36,57,58,62,64],F:[41,55,57,60,64],Fs:[42,54,57,61,64],Eh:[40,55,58,62,64],A7:[33,55,58,61,64],Dm:[38,53,57,60,64],Cm:[36,55,58,62,63],F7:[41,55,57,60,63],Bb:[34,53,57,60,62],Bz:[34,53,55,58,61],D9:[38,54,57,60,64],Bh:[35,53,57,59,62],E7:[40,56,59,62,65],Ad:[32,53,56,59,62],Ay:[33,55,60,64,67],Gy:[43,53,58,62,65],AM:[32,55,58,60,63],DB:[37,53,56,59,63],EM:[39,55,58,62,65],C7:[36,52,55,58,61],Fm:[41,56,60,63,65],B9:[34,56,60,62,65],Bs:[34,56,58,60,63],Bm7:[34,53,56,61,65],E7b:[39,55,58,61,65],Ga:[43,53,59,63,65],Ao:[33,54,57,60,63],F9:[41,55,57,60,63]},
  // each song: beats a minute, beats a bar, swing, how the keys, bass and drums go in every bar, the chords, and the tune (beat, note, length)
  SG=[
  {n:'Calm bubbles',bpm:76,m:4,sw:.05,k:[[0,.42,0,.9],[.5,1.15,0,1],[1.75,.4,1,.7],[2.25,1.2,1,1],[3.5,.42,1,.75,1]],b:[[0,0,1.95],[2,0,1.95]],d:[0],c:[1,3],h:[0,.5,1,1.5,2,2.5,3,3.5],
@@ -846,24 +846,36 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
   form:'AABA',ch:{A:'D G Em A D Bm Em/A D',B:'G A Fs Bm Gm C Em A'},
   A:[[0,69,.95,1,71,.45,1.5,69,.45,2,74,1.5],[0,71,.95,1,74,.45,1.5,71,.45,2,67,1.5],[0,67,.95,1,66,.45,1.5,67,.45,2,71,.95,3,74,.95],[0,73,1.45,1.5,71,.45,2,69,1.6],[0,69,.95,1,71,.45,1.5,69,.45,2,74,1.5],[0,74,.95,1,73,.45,1.5,74,.45,2,78,1.5],[0,76,.95,1,74,.45,1.5,71,.45,2,73,.95,3,76,.95],[0,74,1.4,2,69,.2,2.5,74,.2]],
   B:[[0,71,1.9,2,74,.95,3,79,.95],[0,76,1.9,2,73,1.6],[0,69,1.9,2,73,.95,3,78,.95],[0,74,2.7],[0,70,1.9,2,74,.95,3,79,.95],[0,76,1.9,2,72,1.6],[0,71,.95,1,74,.95,2,79,1.7],[0,76,.95,1,73,.95,2,69,1.6]]},
- // a lazy village afternoon: a whistle over a nylon guitar and a soft plucked bass
- {n:'Sunny village',vi:1,bpm:90,m:4,sw:.15,ki:'g',k:[[1,.4,0,.85],[1.5,.7,0,.6],[2.5,.4,1,.8],[3,.8,1,.65]],b:[[0,0,1.4],[1.5,1,.4],[2,0,1.5]],h:[],
-  form:'AABA',ch:{A:'F Eh/A7 Dm Cm/F7 Bb Bz Ay/D9 Gy/C',B:'Bb Ay Gy/C F Bh/E7 Ay Ad/Gy C'},
-  A:[[0,69,.95,1.5,72,.45,2,76,1.3],[0,74,1.4,2,73,.45,2.5,76,.95],[0,74,.45,.5,72,.45,1,69,1.6,3.5,65,.4],[0,67,1.4,2,69,.45,2.5,72,.95],[0,74,.45,.5,77,.45,1.5,74,.95,3,72,.9],[0,73,1.4,1.5,70,.45,2,67,1.4],[0,72,.45,.5,71,.4,1,72,.95,2.5,69,.45,3,66,.9],[0,70,.45,.5,69,.45,1,67,1.9]],
-  B:[[0,77,1.4,1.5,76,.45,2,74,1.5],[0,76,.45,.5,74,.45,1,72,1.9],[0,74,.95,1,70,.45,1.5,72,.45,2,74,.45,2.5,76,1.1],[0,72,2.6],[0,77,1.4,1.5,74,.45,2,71,.95,3,68,.9],[0,69,.45,.5,71,.45,1,72,.95,2,76,1.5],[0,74,1.4,1.5,71,.45,2,70,1.5],[0,72,.95,1,74,.45,1.5,76,.45,2,79,1.3]]}],
+ // a busy, happy stall: the tune on top, everything else short, soft and in the gaps it leaves
+ {n:'Market day',mk:1,bpm:104,m:4,sw:.07,k:[],b:[],h:[],
+  form:'AABA',ch:{A:'AM DB EM C7 Fm B9 EM Bm7/E7b',B:'Cm Ga Gy Ao/F9 AM Gy/C7 Fm Bs/E7b'},
+  A:[[.5,75,.3,1,79,.45,1.5,77,.7,2.5,75,.3,3,72,.8],[.5,75,.3,1,77,.45,1.5,75,.7,2.5,71,.3,3,75,.8],[.5,74,.3,1,79,.45,1.5,77,.9,2.5,74,.3,3,70,.8],[.5,73,.3,1,76,.45,1.5,79,1.6],[0,80,.7,1,79,.3,1.5,77,.45,2,75,.3,3,77,.8],[.5,74,.3,1,77,.45,1.5,82,1.4,3.5,80,.4],[0,79,.45,.5,77,.3,1.5,75,.3,2,70,1.5],[.5,73,.3,1,77,.45,1.5,80,.7,2.5,79,.3,3,77,.45,3.5,73,.4]],
+  B:[[0,79,1.4,1.5,77,.45,2,75,.95,3,74,.9],[0,75,1.4,1.5,74,.45,2,71,1.6],[0,74,.95,1,77,.45,1.5,74,.45,2,70,.95,3,74,.9],[0,75,1.4,1.5,72,.45,2,69,1.6],[0,72,.45,.5,75,.45,1,79,1.4,2.5,77,.45,3,75,.9],[0,77,1.4,1.5,74,.45,2,76,1.6],[0,80,1.4,1.5,79,.45,2,77,.95,3,75,.9],[0,77,1.4,1.5,79,.45,2,82,1.1,3.5,79,.4]]}],
  len=g=>{const S=SG[g];return 32*S.m*60/S.bpm},
  // [what, seconds, note, seconds long, how loud, left to right]
- score=g=>{const S=SG[g],LD=S.vi?'y':S.jy?'o':'l',BT=60/S.bpm,o=[],ad=(i,bar,t,n,d,v,pan)=>o.push([i,(bar*S.m+t+(t%1==.5?S.sw:0))*BT,n,d*BT,v,pan]);
+ score=g=>{const S=SG[g],LD=S.jy?'o':'l',BT=60/S.bpm,o=[],ad=(i,bar,t,n,d,v,pan)=>o.push([i,(bar*S.m+t+(t%1==.5?S.sw:0))*BT,n,d*BT,v,pan]);
   [...S.form].forEach((f,q)=>S.ch[f].split(' ').forEach((cs,e)=>{const b=q*8+e,P=cs.split('/').map(x=>V[x]),at=t=>P[P.length>1&&t>=S.m/2?1:0];
-   for(const[t,d,w,v,o]of S.k)if(!o||e%2)P[P.length>1?w:0].slice(1).forEach((n,k)=>ad(S.ki||'k',b,t+(S.vi?k*.022:0),n,d,v*(S.vi?1-k*.06:1),-.3+k*.2-(S.vi?.15:0)));
-   for(const[t,up,d]of S.b){const n=at(t)[0];ad(S.vi?'ub':'b',b,t,up?(n>40?n-5:n+7):n,d,t?.8:1,0)}
-   if(S.vi){const u=e%4,c=at(3).slice(1);
-    // the guitar answers in the gap at the end of every four bars, two wood taps keep it strolling, and a warm chord sits behind the middle part
-    if(u==3)[[2.5,3],[3,2],[3.5,1]].forEach(([t,k],i)=>{if(e==7||q==2)ad('g',b,t,c[k]+12,.5,.85-i*.1,.35)});
-    if(u==1){ad('w',b,3,81,.1,.4,.5);ad('w',b,3.5,86,.1,.5,.5)}
-    if(q>1)for(const h of P.length>1?[0,2]:[0])at(h).slice(1).forEach((n,k)=>ad('p',b,h,n,P.length>1?2:4,q==2?.5:.3,k%2?.5:-.5));
-    // a soft flute hums along underneath the last time round
-    if(q==3&&e%2==0)ad('v',b,0,P[0][3],1.9,.4,-.35)}
+   for(const[t,d,w,v,o]of S.k)if(!o||e%2)P[P.length>1?w:0].slice(1).forEach((n,k)=>ad('k',b,t,n,d,v,-.3+k*.2));
+   for(const[t,up,d]of S.b){const n=at(t)[0];ad('b',b,t,up?(n>40?n-5:n+7):n,d,t?.8:1,0)}
+   if(S.mk){const u=e%4,nx=V[S.ch[S.form[(q+(e>6))%4]].split(' ')[(e+1)%8].split('/')[0]][0],B=f=='B',fx=n=>n>39?n-5:n+7;
+    // bass: it walks into the next chord, and steps back in the middle part
+    const r0=at(0)[0],r2=at(2)[0],ap=nx+(nx>r2?-1:1);
+    (B?[[0,r0,1.4],[1.5,fx(r0),.4],[2,r2,1.3],[3.5,ap,.4]]:e%2?[[0,r0,.8],[1.5,r0,.3],[2,r2,.45],[2.5,r2+12,.25],[3,fx(r2),.4],[3.5,ap,.35]]:[[0,r0,.8],[1,r0+12,.2],[1.5,r0,.4],[2.5,fx(r2),.35],[3,r2,.35],[3.5,ap,.35]]).forEach(([t,n,d])=>ad('eb',b,t,n,d,t?t%1?.72:.85:1,0));
+    // keys: short chords only where the tune breathes
+    (B?[[1,.3,.6],[3,.3,.5]]:u==3?[[0,.25,.8],[2.5,.25,.7],[3.5,.25,.5]]:[[0,.25,.8],[2,.3,.7],[3.75,.15,.4]]).forEach(([t,d,v])=>at(t).slice(1).forEach((n,k)=>ad('ep',b,t,n,d,v,-.42+k*.1)));
+    // a soft held chord under it all, violins instead of it in the middle
+    for(const h of P.length>1?[0,2]:[0])at(h).slice(1).forEach((n,k)=>{if(!B)ad('p',b,h,n,P.length>1?2:4,.72,k%2?.6:-.6);else if(k==1||k==3)ad('vn',b,h,n,P.length>1?2:4,1.15,k==1?-.55:.55)});
+    // one answer at a time: guitar the first time, plucked strings the second, a low flute the last
+    const c=at(2).slice(1);
+    if(q==0&&u==3)[[2.5,2],[3,3],[3.5,1]].forEach(([t,k],i)=>e==3&&ad('g',b,t,c[k]+12,.45,.95-i*.1,.4));
+    if(q==1){if(e==3)[[2.5,1],[2.75,2],[3,3],[3.5,2]].forEach(([t,k])=>ad('pz',b,t,c[k]+12,.3,.95,.4));else if(u!=3)ad('pz',b,2,c[3]+(e==5?0:12),.3,.6,.4)}
+    if(q==3&&e!=7)ad('v',b,0,P[0][e%2?3:4],e%2?2.9:3.6,.5,-.35);
+    if(B&&(e==1||e==3||e==5))[[3,2],[3.5,3]].forEach(([t,k])=>ad('g',b,t,c[k]+12,.4,.8,.4));
+    // drums stay small: a thud, a snap, a shaker that comes and goes, two little hand drums to turn the corner
+    if(!B){ad('th',b,0,1,.1,.8,0);ad('th',b,2.5,1,.1,.55,0)}else ad('th',b,0,1,.1,.6,0);
+    if(q||e>3)(B?[3]:[1,3]).forEach(t=>ad('sp',b,t,1,.1,t==1?.75:.9,.18));
+    if(q==1||q==3)for(let t=0;t<4;t+=.5)ad('h',b,t,42,.1,t%1?1.5:.6,-.3);
+    if(e==7)[[2.5,67],[3,62],[3.25,67],[3.5,58]].forEach(([t,n],i)=>ad('hd',b,t,n,.1,.55+i*.1,-.3+i*.2))}
    else if(S.jy){const u=e%4;
     if(u==1)[0,.75,1.5].forEach((x,k)=>ad('dr',b,2.5+x,83-k*2,.2,[.8,.35,.15][k],[-.5,.4,-.2][k]));
     // four quick stutters, then a sound played backwards that pulls into the next part
@@ -883,10 +895,10 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
    }for(const t of S.h)ad('h',b,t,42,.1,t%1?.8:.35,-.25);
    const T=S[f][e];for(let i=0;i<T.length;i+=3){{const nx=i+3<T.length?T[i+3]:S.m+((S[S.form[q+(e>6)]]||S.A)[(e+1)%8][0]),g=nx-T[i]-T[i+2];
     // a note is held until the next one starts, unless there is meant to be a gap
-    ad(LD,b,T[i],T[i+1],g<.4&&T[i+2]>.3?nx-T[i]:T[i+2],T[i]%1?.9:1,.05)}
+    ad(S.mk?f=='B'?'br':'le':LD,b,T[i],T[i+1],g<.4&&(!S.mk||T[i+2]>.4)&&T[i+2]>.3?nx-T[i]:T[i+2],T[i]%1?.9:1,.05)}
     // the last time round, a second voice sings a chord note underneath the long notes
-    if(q==3&&!S.jy&&!S.vi&&T[i+2]>.9){const c=at(T[i]).slice(1).flatMap(n=>[n,n+12]).filter(n=>n<=T[i+1]-3&&n>T[i+1]-10);if(c.length)ad('v',b,T[i],Math.max(...c),T[i+2],.42,-.35)}}}));
-  o.sort((a,b)=>a[1]-b[1]);const p={};for(const x of o)if(x[0]=='l'||x[0]=='v'||x[0]=='o'||x[0]=='y'){const y=p[x[0]];x[6]=y&&x[1]-y[1]-y[3]<.12&&Math.abs(y[2]-x[2])<4?y[2]:x[2]-.5;p[x[0]]=x}return o},
+    if(q==3&&!S.jy&&!S.mk&&T[i+2]>.9){const c=at(T[i]).slice(1).flatMap(n=>[n,n+12]).filter(n=>n<=T[i+1]-3&&n>T[i+1]-10);if(c.length)ad('v',b,T[i],Math.max(...c),T[i+2],.42,-.35)}}}));
+  o.sort((a,b)=>a[1]-b[1]);const p={};for(const x of o)if(x[0]=='l'||x[0]=='v'||x[0]=='o'||x[0]=='le'||x[0]=='br'){const y=p[x[0]];x[6]=y&&x[1]-y[1]-y[3]<.12&&Math.abs(y[2]-x[2])<4?y[2]:x[2]-.5;p[x[0]]=x}return o},
  mix=sg=>{const LEN=len(sg),N=Math.round(LEN*SR),TP=2*Math.PI,SN=Float32Array.from({length:8192},(_,i)=>Math.sin(i*2*Math.PI/8192)),TI=8192/2/Math.PI,hz=n=>440*2**((n-69)/12),L=new Float32Array(N),Rt=new Float32Array(N),rl=new Float32Array(N),rr=new Float32Array(N),K={};
   let q=5;const ns=()=>(q=q*16807%2147483647)/1073741823-1,
   // each sound is worked out once and then reused. The numbers are [times the note, how loud]
@@ -898,10 +910,15 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
   sl=(f,g,ln,dc,ho,lv)=>tone(f,g,ln,dc*6,t=>Math.min(1,t/.004)*Math.exp(-Math.max(0,t-ho)/dc),[[1,lv],[2,lv*.12]]),
   // Jelly: a round flute with a bigger slide, a water drip, a stutter, a backwards note
   mk={o:(n,d,f)=>tone(hz(n),hz(f),.06,d+.7,ev(.02,.8,.5,d,.09),[[1,.13],[2,.03],[3,.003]],d>1),
-   // Sunny village: a hollow whistle with a breath at the start, a nylon guitar string, a round plucked bass
-   y:(n,d,f)=>{const o=tone(hz(n),hz(f),.05,d+.7,ev(.035,.85,.5,d,.1),[[1,.125],[2,.008],[3,.012]],d>.6),z=hiss(hz(n)*2,3,.05,.2);for(let i=0;i<z.length;i++)o[i]+=z[i]*.05;return o},
+   // Market day: a bright little reed with a soft pluck at the start, a mellow horn, short electric keys, a finger bass, small drums
+   le:(n,d,f)=>{const o=tone(hz(n),hz(f),.028,d+.6,ev(.012,.72,.35,d,.07),[[1,.105],[2,.03],[3,.034],[4,.008],[5,.011],[7,.003]],d>.8),z=tone(hz(n)*2,1,0,.25,t=>Math.min(1,t/.002)*Math.exp(-t/.05),[[1,.035],[2,.012]]);for(let i=0;i<z.length&&i<o.length;i++)o[i]+=z[i];return o},
+   br:(n,d,f)=>{const a=tone(hz(n),hz(f),.05,d+.7,ev(.045,.82,.5,d,.1),[[1,.1],[2,.045]],d>.6),b=tone(hz(n),hz(f),.05,d+.7,(e=>t=>e(t)*Math.min(1,t/.12))(ev(.07,.55,.4,d,.07)),[[3,.032],[4,.016],[5,.008],[6,.004]],d>.6);for(let i=0;i<b.length;i++)a[i]+=b[i];return a},
+   ep:(n,d)=>{const e=t=>Math.min(1,t/.004)*(t<d?1:Math.exp((d-t)/.06)),o=tone(hz(n),1,0,d+.5,t=>e(t)*Math.exp(-t/.5),[[1,.05],[2,.012],[1.003,.018]]),h=tone(hz(n),1,0,d+.5,t=>e(t)*Math.exp(-t/.07),[[3,.014],[4,.012],[6,.006]]);for(let i=0;i<h.length;i++)o[i]+=h[i];return o},
+   eb:(n,d)=>{const e=t=>Math.min(1,t/.005)*(t<d?1:Math.exp((d-t)/.05)),o=tone(hz(n),hz(n)*1.01,.02,d+.5,t=>e(t)*(.4*Math.exp(-t/.15)+.6*Math.exp(-t/1.2)),[[1,.15],[2,.1],[3,.045]]),h=tone(hz(n),1,0,d+.5,t=>e(t)*Math.exp(-t/.09),[[4,.03],[5,.022],[6,.014],[8,.007]]);for(let i=0;i<h.length;i++)o[i]+=h[i];return o},
+   th:()=>tone(56,115,.045,.28,t=>Math.min(1,t/.004)*Math.exp(-t/.06),[[1,.2],[2,.02]]),
+   sp:()=>{const a=hiss(1750,1.5,.024,.2),b=hiss(2600,1.2,.006,.06);for(let i=0;i<b.length;i++)a[i]=a[i]*1+b[i]*.7;return a},
+   hd:n=>sl(hz(n),hz(n)*1.3,.02,.045,.01,.1),
    g:(n,d)=>{const L=d+1.1,o=new Float32Array(Math.ceil(L*SR)),f=hz(n);[[1,1,.7],[2,.62,.45],[3,.42,.3],[4,.26,.2],[5,.17,.14],[6,.1,.1],[7,.06,.07]].forEach(([m,a,dc])=>{const h=tone(f*m*(1+m*m*.00012),1,0,L,t=>Math.min(1,t/.003)*Math.exp(-t/dc)*(t<d?1:Math.exp((d-t)/.09)),[[1,.085*a]]);for(let i=0;i<h.length&&i<o.length;i++)o[i]+=h[i]});return o},
-   ub:(n,d)=>tone(hz(n),hz(n)*1.02,.025,d+.7,t=>Math.min(1,t/.008)*(.35*Math.exp(-t/.12)+.65*Math.exp(-t/.8))*(t<d?1:Math.exp((d-t)/.08)),[[1,.15],[2,.085],[3,.03],[4,.012]]),
    dr:n=>{const a=sl(hz(n),hz(n)*.42,.045,.05,.03,.085);return a},
    gl:n=>sl(hz(n),hz(n),.01,.012,.035,.05),
    rv:(n,d)=>{const N=Math.ceil(d*SR),o=new Float32Array(N);let p=0;for(let i=0;i<N;i++){const t=i/SR,x=t/d;p+=TP*hz(n)/SR;o[i]=.05*x**3*Math.min(1,(d-t)/.02)*(Math.sin(p)+.4*Math.sin(p*1.5)+.25*Math.sin(p*2))}return o},
@@ -918,7 +935,7 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
    v:(n,d,f)=>mk.l(n,d,f),
    d:()=>tone(50,85,.06,.32,t=>Math.min(1,t/.008)*Math.exp(-t/.07),[[1,.2]]),
    c:()=>hiss(1900,1.6,.013,.1),h:()=>hiss(8200,.8,.015,.1)},
-  G={c:.4,h:.075,pz:.62},room={y:.34,g:.2,ub:.02,o:.26,dr:.5,gl:.4,rv:.3,pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
+  G={c:.4,h:.075,pz:.62,sp:.2,g:.68,br:.85,ep:1.15},room={le:.2,br:.32,ep:.16,eb:.01,th:.02,sp:.22,hd:.25,g:.2,o:.26,dr:.5,gl:.4,rv:.3,pz:.3,vn:.45,p:.12,sn:.1,bu:.3,bo:.28,w:.25,sh:.1,v:.24,k:.18,b:0,l:.29,d:.02,c:.12,h:.04};
   for(const[i,t0,n,d,v,pan,fr]of score(sg)){const s=K[[i,n,d.toFixed(3),fr]]??=mk[i](n,d,fr),g=v*(G[i]||1),a=(pan+1)*Math.PI/4,gl=g*Math.cos(a)*1.2,gr=g*Math.sin(a)*1.2,w=room[i];
    // a note that runs past the end carries on at the start
    let p=((Math.round(t0*SR)%N)+N)%N;for(let j=0;j<s.length;j++){const x=s[j];L[p]+=x*gl;Rt[p]+=x*gr;if(w){rl[p]+=x*gl*w;rr[p]+=x*gr*w}if(++p==N)p=0}}return[L,Rt,rl,rr]};
@@ -941,7 +958,7 @@ const MU=(()=>{// the notes, and how to make each sound. This part runs in a wor
  wake=()=>{if(!cx)try{if(navigator.audioSession)navigator.audioSession.type='ambient';cx=new(window.AudioContext||webkitAudioContext);gn=cx.createGain();gn.gain.value=0;gn.connect(cx.destination);if(set.on){set.on=false;set(true)}}catch{}else if(set.on&&cx.state!='running')cx.resume?.()};
  return{pick,prep,make,len,SG,V,score,set,wake,get state(){return[!!bf[song],set.on,cx?.state,gn?.gain.value]}}})();
 // it stops when the app is put away
-let mus=get('mus',true);const tuN=['Calm bubbles','Jelly','Sunny village'];let tun=tuN[get('tun',0)]?get('tun',0):0;MU.pick(tun);if(mus)MU.prep().catch(()=>{});const muGo=()=>MU.set(mus&&!document.hidden&&$('login').hidden);
+let mus=get('mus',true);const tuN=['Calm bubbles','Jelly','Market day'];let tun=tuN[get('tun',0)]?get('tun',0):0;MU.pick(tun);if(mus)MU.prep().catch(()=>{});const muGo=()=>MU.set(mus&&!document.hidden&&$('login').hidden);
 document.addEventListener('visibilitychange',muGo);for(const k of['touchend','click'])addEventListener(k,()=>{MU.wake();muGo()},{passive:true});
 // ---- little sounds, made on the spot. Off until you turn them on
 let AC=null;const beep=L=>{if(!snd)return;try{AC??=new(window.AudioContext||webkitAudioContext);AC.resume();const t=AC.currentTime;for(const[f,a,d,g]of L){const o=AC.createOscillator(),q=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+a);o.frequency.exponentialRampToValueAtTime(f*1.06,t+a+d);q.gain.setValueAtTime(0,t+a);q.gain.linearRampToValueAtTime(g||.09,t+a+.008);q.gain.exponentialRampToValueAtTime(.0008,t+a+d);o.connect(q).connect(AC.destination);o.start(t+a);o.stop(t+a+d+.02)}}catch{}},
